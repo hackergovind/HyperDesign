@@ -1,0 +1,143 @@
+server_name: hyperdesign
+server_description: 'HyperDesign (SystemDesignSimulation Studio) is a node-based system design canvas. Tools operate on landscape JSON in memory and run the product TypeScript engine bundled with the server.'
+tools:
+- name: manage_catalog
+  description: Search the HyperDesign component catalog, list object kinds, or fetch one component
+  parameters:
+  - name: operation
+    type: string
+    description: list_kinds, search or get
+    required: true
+    enum_values: [list_kinds, search, get]
+  - name: query
+    type: string
+    description: Keyword matched against name, subtitle, slug, group and category
+    required: false
+  - name: kind
+    type: string
+    description: Optional object-kind filter
+    required: false
+  - name: group
+    type: string
+    description: Optional catalog group filter
+    required: false
+  - name: slug
+    type: string
+    description: Exact component slug for get
+    required: false
+  - name: verbose
+    type: boolean
+    description: Return full component entries instead of a compact summary
+    required: false
+  return_type: object
+  generation_status: ready
+- name: manage_landscape
+  description: Summarize a landscape, validate its diagram graphs, or fetch one diagram with its placed objects
+  parameters:
+  - name: operation
+    type: string
+    description: summarize, validate or get_diagram
+    required: true
+    enum_values: [summarize, validate, get_diagram]
+  - name: landscape
+    type: object
+    description: Landscape JSON object with diagrams, objects and connections arrays
+    required: true
+  - name: diagram_id
+    type: string
+    description: Diagram id to inspect or validate; empty means first or all
+    required: false
+  - name: verbose
+    type: boolean
+    description: Return full records instead of a compact summary
+    required: false
+  return_type: object
+  generation_status: ready
+- name: export_diagram
+  description: Export one diagram from a landscape as Mermaid flowchart text or as JSON
+  parameters:
+  - name: output_format
+    type: string
+    description: mermaid or json
+    required: true
+    enum_values: [mermaid, json]
+  - name: landscape
+    type: object
+    description: Landscape JSON object with diagrams, objects and connections arrays
+    required: true
+  - name: diagram_id
+    type: string
+    description: Diagram id to export; empty means the first diagram
+    required: false
+  - name: verbose
+    type: boolean
+    description: Return full object records in json format
+    required: false
+  return_type: object
+  generation_status: ready
+- name: run_simulation
+  description: Run a stress simulation on a landscape diagram and report verdict, latencies, cost and bottlenecks
+  parameters:
+  - name: landscape
+    type: object
+    description: Landscape JSON object with diagrams, objects and connections arrays
+    required: true
+  - name: scenario
+    type: string
+    description: normal, users_1k, flash_spike, cache_failure, db_crash or ddos_flood
+    required: false
+    enum_values: [normal, users_1k, flash_spike, cache_failure, db_crash, ddos_flood]
+  - name: total_users
+    type: integer
+    description: Concurrent users to simulate, between 1 and 200000
+    required: false
+  - name: diagram_id
+    type: string
+    description: Diagram id to simulate; empty means the first diagram
+    required: false
+  - name: verbose
+    type: boolean
+    description: Return the full simulation result
+    required: false
+  return_type: object
+  generation_status: ready
+- name: load_template
+  description: Load a HyperDesign landscape template (initial, sample or production) as landscape JSON
+  parameters:
+  - name: template
+    type: string
+    description: initial, sample or production
+    required: true
+    enum_values: [initial, sample, production]
+  - name: verbose
+    type: boolean
+    description: Include summary counts alongside the landscape
+    required: false
+  return_type: object
+  generation_status: ready
+resources: []
+prompts: []
+tool_modules: {}
+dependencies:
+- mcp>=2.0
+- fastmcp[server]>=4.0
+python_requires: '>=3.10'
+transport: stdio
+http_host: 0.0.0.0
+http_port: 8000
+enable_telemetry: true
+tool_groups:
+- name: catalog
+  tools: [manage_catalog]
+  disclosure_level: default
+- name: landscape
+  tools: [manage_landscape, export_diagram]
+  disclosure_level: default
+- name: simulation
+  tools: [run_simulation]
+  disclosure_level: default
+- name: templates
+  tools: [load_template]
+  disclosure_level: default
+composed_tools: []
+discovery_endpoint: true

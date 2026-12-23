@@ -1,0 +1,465 @@
+[
+  {
+    "id": "ec-001",
+    "brief_item_id": "uc-01",
+    "tool_name": "manage_catalog",
+    "input_params": {
+      "operation": "search",
+      "query": "redis"
+    },
+    "expected_output_pattern": "total",
+    "expected_error": null,
+    "case_type": "happy_path"
+  },
+  {
+    "id": "ec-002",
+    "brief_item_id": "uc-01",
+    "tool_name": "manage_catalog",
+    "input_params": {
+      "operation": "get",
+      "slug": "does-not-exist-xyz"
+    },
+    "expected_output_pattern": "",
+    "expected_error": "Unknown component slug",
+    "case_type": "edge_case"
+  },
+  {
+    "id": "ec-003",
+    "brief_item_id": "uc-02",
+    "tool_name": "manage_landscape",
+    "input_params": {
+      "operation": "summarize",
+      "landscape": {
+        "name": "Eval API",
+        "diagrams": [
+          {
+            "id": "d1",
+            "name": "Main",
+            "level": 1,
+            "domain": "Default",
+            "placements": [
+              {
+                "objectId": "o1",
+                "x": 0,
+                "y": 0,
+                "width": 144,
+                "height": 132
+              },
+              {
+                "objectId": "o2",
+                "x": 300,
+                "y": 0,
+                "width": 144,
+                "height": 132
+              }
+            ],
+            "comments": [],
+            "flows": []
+          }
+        ],
+        "objects": [
+          {
+            "id": "o1",
+            "name": "API Gateway",
+            "kind": "api",
+            "level": 2,
+            "description": "",
+            "status": "live",
+            "tags": [],
+            "technology": [],
+            "links": [],
+            "updatedAt": "Today"
+          },
+          {
+            "id": "o2",
+            "name": "Postgres",
+            "kind": "database",
+            "level": 2,
+            "description": "",
+            "status": "live",
+            "tags": [],
+            "technology": [],
+            "links": [],
+            "updatedAt": "Today"
+          }
+        ],
+        "connections": [
+          {
+            "id": "c1",
+            "sourceId": "o1",
+            "targetId": "o2",
+            "label": "Reads",
+            "description": "",
+            "technology": [],
+            "direction": "one-way",
+            "status": "live",
+            "tags": []
+          }
+        ],
+        "teams": []
+      }
+    },
+    "expected_output_pattern": "diagramCount",
+    "expected_error": null,
+    "case_type": "happy_path"
+  },
+  {
+    "id": "ec-004",
+    "brief_item_id": "uc-03",
+    "tool_name": "manage_landscape",
+    "input_params": {
+      "operation": "validate",
+      "landscape": {
+        "name": "Eval API",
+        "diagrams": [
+          {
+            "id": "d1",
+            "name": "Main",
+            "level": 1,
+            "domain": "Default",
+            "placements": [
+              {
+                "objectId": "o1",
+                "x": 0,
+                "y": 0,
+                "width": 144,
+                "height": 132
+              },
+              {
+                "objectId": "o2",
+                "x": 300,
+                "y": 0,
+                "width": 144,
+                "height": 132
+              }
+            ],
+            "comments": [],
+            "flows": []
+          }
+        ],
+        "objects": [
+          {
+            "id": "o1",
+            "name": "API Gateway",
+            "kind": "api",
+            "level": 2,
+            "description": "",
+            "status": "live",
+            "tags": [],
+            "technology": [],
+            "links": [],
+            "updatedAt": "Today"
+          },
+          {
+            "id": "o2",
+            "name": "Postgres",
+            "kind": "database",
+            "level": 2,
+            "description": "",
+            "status": "live",
+            "tags": [],
+            "technology": [],
+            "links": [],
+            "updatedAt": "Today"
+          }
+        ],
+        "connections": [
+          {
+            "id": "c1",
+            "sourceId": "o1",
+            "targetId": "o2",
+            "label": "Reads",
+            "description": "",
+            "technology": [],
+            "direction": "one-way",
+            "status": "live",
+            "tags": []
+          }
+        ],
+        "teams": []
+      }
+    },
+    "expected_output_pattern": "valid",
+    "expected_error": null,
+    "case_type": "happy_path"
+  },
+  {
+    "id": "ec-005",
+    "brief_item_id": "uc-04",
+    "tool_name": "export_diagram",
+    "input_params": {
+      "output_format": "mermaid",
+      "landscape": {
+        "name": "Eval API",
+        "diagrams": [
+          {
+            "id": "d1",
+            "name": "Main",
+            "level": 1,
+            "domain": "Default",
+            "placements": [
+              {
+                "objectId": "o1",
+                "x": 0,
+                "y": 0,
+                "width": 144,
+                "height": 132
+              },
+              {
+                "objectId": "o2",
+                "x": 300,
+                "y": 0,
+                "width": 144,
+                "height": 132
+              }
+            ],
+            "comments": [],
+            "flows": []
+          }
+        ],
+        "objects": [
+          {
+            "id": "o1",
+            "name": "API Gateway",
+            "kind": "api",
+            "level": 2,
+            "description": "",
+            "status": "live",
+            "tags": [],
+            "technology": [],
+            "links": [],
+            "updatedAt": "Today"
+          },
+          {
+            "id": "o2",
+            "name": "Postgres",
+            "kind": "database",
+            "level": 2,
+            "description": "",
+            "status": "live",
+            "tags": [],
+            "technology": [],
+            "links": [],
+            "updatedAt": "Today"
+          }
+        ],
+        "connections": [
+          {
+            "id": "c1",
+            "sourceId": "o1",
+            "targetId": "o2",
+            "label": "Reads",
+            "description": "",
+            "technology": [],
+            "direction": "one-way",
+            "status": "live",
+            "tags": []
+          }
+        ],
+        "teams": []
+      }
+    },
+    "expected_output_pattern": "flowchart",
+    "expected_error": null,
+    "case_type": "happy_path"
+  },
+  {
+    "id": "ec-006",
+    "brief_item_id": "uc-04",
+    "tool_name": "export_diagram",
+    "input_params": {
+      "output_format": "json",
+      "landscape": {
+        "diagrams": [],
+        "objects": [],
+        "connections": []
+      }
+    },
+    "expected_output_pattern": "",
+    "expected_error": "no diagrams",
+    "case_type": "edge_case"
+  },
+  {
+    "id": "ec-007",
+    "brief_item_id": "uc-05",
+    "tool_name": "run_simulation",
+    "input_params": {
+      "landscape": {
+        "name": "Eval API",
+        "diagrams": [
+          {
+            "id": "d1",
+            "name": "Main",
+            "level": 1,
+            "domain": "Default",
+            "placements": [
+              {
+                "objectId": "o1",
+                "x": 0,
+                "y": 0,
+                "width": 144,
+                "height": 132
+              },
+              {
+                "objectId": "o2",
+                "x": 300,
+                "y": 0,
+                "width": 144,
+                "height": 132
+              }
+            ],
+            "comments": [],
+            "flows": []
+          }
+        ],
+        "objects": [
+          {
+            "id": "o1",
+            "name": "API Gateway",
+            "kind": "api",
+            "level": 2,
+            "description": "",
+            "status": "live",
+            "tags": [],
+            "technology": [],
+            "links": [],
+            "updatedAt": "Today"
+          },
+          {
+            "id": "o2",
+            "name": "Postgres",
+            "kind": "database",
+            "level": 2,
+            "description": "",
+            "status": "live",
+            "tags": [],
+            "technology": [],
+            "links": [],
+            "updatedAt": "Today"
+          }
+        ],
+        "connections": [
+          {
+            "id": "c1",
+            "sourceId": "o1",
+            "targetId": "o2",
+            "label": "Reads",
+            "description": "",
+            "technology": [],
+            "direction": "one-way",
+            "status": "live",
+            "tags": []
+          }
+        ],
+        "teams": []
+      },
+      "scenario": "users_1k",
+      "total_users": 1000
+    },
+    "expected_output_pattern": "verdict",
+    "expected_error": null,
+    "case_type": "happy_path"
+  },
+  {
+    "id": "ec-008",
+    "brief_item_id": "uc-06",
+    "tool_name": "load_template",
+    "input_params": {
+      "template": "sample"
+    },
+    "expected_output_pattern": "landscape",
+    "expected_error": null,
+    "case_type": "happy_path"
+  },
+  {
+    "id": "ec-009",
+    "brief_item_id": "uc-06",
+    "tool_name": "load_template",
+    "input_params": {
+      "template": "production"
+    },
+    "expected_output_pattern": "Production 10K Stack",
+    "expected_error": null,
+    "case_type": "happy_path"
+  },
+  {
+    "id": "ec-010",
+    "brief_item_id": "uc-02",
+    "tool_name": "manage_landscape",
+    "input_params": {
+      "operation": "get_diagram",
+      "landscape": {
+        "name": "Eval API",
+        "diagrams": [
+          {
+            "id": "d1",
+            "name": "Main",
+            "level": 1,
+            "domain": "Default",
+            "placements": [
+              {
+                "objectId": "o1",
+                "x": 0,
+                "y": 0,
+                "width": 144,
+                "height": 132
+              },
+              {
+                "objectId": "o2",
+                "x": 300,
+                "y": 0,
+                "width": 144,
+                "height": 132
+              }
+            ],
+            "comments": [],
+            "flows": []
+          }
+        ],
+        "objects": [
+          {
+            "id": "o1",
+            "name": "API Gateway",
+            "kind": "api",
+            "level": 2,
+            "description": "",
+            "status": "live",
+            "tags": [],
+            "technology": [],
+            "links": [],
+            "updatedAt": "Today"
+          },
+          {
+            "id": "o2",
+            "name": "Postgres",
+            "kind": "database",
+            "level": 2,
+            "description": "",
+            "status": "live",
+            "tags": [],
+            "technology": [],
+            "links": [],
+            "updatedAt": "Today"
+          }
+        ],
+        "connections": [
+          {
+            "id": "c1",
+            "sourceId": "o1",
+            "targetId": "o2",
+            "label": "Reads",
+            "description": "",
+            "technology": [],
+            "direction": "one-way",
+            "status": "live",
+            "tags": []
+          }
+        ],
+        "teams": []
+      }
+    },
+    "expected_output_pattern": "API Gateway",
+    "expected_error": null,
+    "case_type": "happy_path"
+  }
+]

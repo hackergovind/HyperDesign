@@ -1,0 +1,18 @@
+server_name: hyperdesign
+domain_description: >
+  HyperDesign (SystemDesignSimulation Studio) is a node-based system design
+  canvas. A landscape holds diagrams, model objects (services, databases,
+  queues, caches, external actors), typed connections, flows and teams.
+  The product ships a catalog of reusable components, validates diagram
+  graphs, exports diagrams to JSON, Mermaid and SVG, and runs stress
+  simulations that estimate latency, throughput and bottlenecks for a
+  chosen scenario and user count. Tools operate on landscape JSON in
+  memory; no network backend is involved.
+use_cases:
+  - "List and search the component catalog by kind, group or keyword"
+  - "Summarize a landscape: its diagrams, objects, connections and flows"
+  - "Validate a landscape diagram graph and report invalid edges"
+  - "Export a diagram from a landscape to Mermaid or JSON"
+  - "Run a stress simulation for a scenario and user count and report bottlenecks"
+  - "Load a sample landscape or the production template as landscape JSON"
+backend_target: fastmcp

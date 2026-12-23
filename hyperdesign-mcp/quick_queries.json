@@ -1,0 +1,44 @@
+[
+  {
+    "id": "qq-uc-01",
+    "brief_item_id": "uc-01",
+    "prompt": "List and search the component catalog by kind, group or keyword",
+    "expected_tool": "uc_01",
+    "notes": ""
+  },
+  {
+    "id": "qq-uc-02",
+    "brief_item_id": "uc-02",
+    "prompt": "Summarize a landscape: its diagrams, objects, connections and flows",
+    "expected_tool": "uc_02",
+    "notes": ""
+  },
+  {
+    "id": "qq-uc-03",
+    "brief_item_id": "uc-03",
+    "prompt": "Validate a landscape diagram graph and report invalid edges",
+    "expected_tool": "uc_03",
+    "notes": ""
+  },
+  {
+    "id": "qq-uc-04",
+    "brief_item_id": "uc-04",
+    "prompt": "Export a diagram from a landscape to Mermaid or JSON",
+    "expected_tool": "uc_04",
+    "notes": ""
+  },
+  {
+    "id": "qq-uc-05",
+    "brief_item_id": "uc-05",
+    "prompt": "Run a stress simulation for a scenario and user count and report bottlenecks",
+    "expected_tool": "uc_05",
+    "notes": ""
+  },
+  {
+    "id": "qq-uc-06",
+    "brief_item_id": "uc-06",
+    "prompt": "Load a sample landscape or the production template as landscape JSON",
+    "expected_tool": "uc_06",
+    "notes": ""
+  }
+]

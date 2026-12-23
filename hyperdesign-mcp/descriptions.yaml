@@ -1,0 +1,6 @@
+uc_01: List and search the component catalog by kind, group or keyword
+uc_02: 'Summarize a landscape: its diagrams, objects, connections and flows'
+uc_03: Validate a landscape diagram graph and report invalid edges
+uc_04: Export a diagram from a landscape to Mermaid or JSON
+uc_05: Run a stress simulation for a scenario and user count and report bottlenecks
+uc_06: Load a sample landscape or the production template as landscape JSON
