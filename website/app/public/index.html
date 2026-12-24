@@ -21,8 +21,6 @@ a{color:inherit;text-decoration:none}
 
 /* nav */
 .nav{position:fixed;top:0;left:0;right:0;height:calc(92*var(--u));display:flex;align-items:center;padding:0 calc(42*var(--u));z-index:20}
-.logo{display:flex;align-items:center;gap:calc(10*var(--u));font-size:max(13px,calc(19*var(--u)));font-weight:400;letter-spacing:-.01em}
-.logo svg{width:calc(28*var(--u));height:calc(18*var(--u));min-width:20px;min-height:13px}
 .links{position:absolute;left:calc(615*var(--u));display:flex;gap:calc(36*var(--u));font-size:max(10px,calc(11.5*var(--u)));font-weight:600;letter-spacing:.09em}
 .links a{opacity:.92}
 .links .plus{margin-left:calc(7*var(--u))}
@@ -39,7 +37,9 @@ a{color:inherit;text-decoration:none}
 .h .ln{display:block;white-space:pre}
 .h .sc{opacity:.45}
 .p{color:var(--grey);font-size:max(13px,calc(15.5*var(--u)));line-height:1.48;letter-spacing:-.003em}
-#hero{left:calc(71*var(--u));top:calc(50% - 185*var(--u))}
+#hero{left:calc(71*var(--u));top:calc(50% - 192*var(--u))}
+.brand{display:inline-flex;align-items:center;gap:calc(22*var(--u));font-family:"Kola","Geist",system-ui,sans-serif;font-weight:400;font-size:calc(90*var(--u));line-height:1;letter-spacing:-.03em;color:var(--ink);margin-bottom:calc(30*var(--u))}
+.brand svg{width:calc(128*var(--u));height:calc(82*var(--u));flex:none}
 #hero .h{font-size:calc(50*var(--u));margin-top:calc(26*var(--u))}
 #hero .p{margin-top:calc(24*var(--u));max-width:calc(560*var(--u))}
 .btns{display:flex;gap:calc(18*var(--u));margin-top:calc(40*var(--u))}
@@ -81,13 +81,13 @@ a{color:inherit;text-decoration:none}
   :root{--u:calc(100vw/430)}
   .links{display:none}
   .nav{height:64px;padding:0 18px}
-  .logo{font-size:16px}
-  .nav .logo svg{width:26px;height:17px}
   .navlogin{display:none}
   .navsign,.navcta{height:36px;font-size:10.5px}
   .navsign{padding:0 14px;margin-left:auto}
   .navcta{padding:0 16px;margin-left:8px}
   #hero{left:22px;right:22px;top:auto;bottom:12vh}
+  .brand{font-size:calc(54*var(--u));gap:calc(13*var(--u));margin-bottom:calc(20*var(--u))}
+  #hero .brand svg{width:calc(76*var(--u));height:calc(49*var(--u))}
   #hero .h{font-size:clamp(30px,8.6vw,46px);margin-top:16px}
   #hero .p{font-size:14px;margin-top:16px}
   .btns{margin-top:26px;gap:10px}
@@ -107,8 +107,6 @@ a{color:inherit;text-decoration:none}
   .rv{width:max(280px,calc(330*var(--u)))}
 }
 @media (max-width:400px){
-  .logo{font-size:14px}
-  .nav .logo svg{width:22px;height:15px}
   .navsign{padding:0 11px}
   .navcta{padding:0 13px}
 }
@@ -136,6 +134,7 @@ a{color:inherit;text-decoration:none}
   <canvas id="gl"></canvas>
 
   <section class="blk" id="hero">
+    <a class="brand hide" href="#" aria-label="HyperDesign — home"><svg viewBox="0 0 28 18" aria-hidden="true"><defs><linearGradient id="mg2" x1="0" x2="1"><stop offset="0" stop-color="#f4d898"/><stop offset="1" stop-color="#c8913f"/></linearGradient><g id="mark2"><path d="M3 17 9 1h3L6 17zM10 17 16 1h3l-6 16zM17 17 23 1h3l-6 16z" fill="url(#mg2)"/></g></defs><use href="#mark2"/></svg><span>HyperDesign</span></a>
     <div class="eyebrow hide" data-scr="SYSTEM ARCHITECTURE STUDIO"><span>SYSTEM ARCHITECTURE STUDIO</span></div>
     <h1 class="h" data-lines="Model Systems.|Simulate The Load."><span class="ln">Model Systems.</span><span class="ln">Simulate The Load.</span></h1>
     <p class="p hide">A living C4 model for your architecture — 284 production-grade nodes, traffic simulation and capacity audits on one canvas.<br>Plan, monitor and scale systems without limits.</p>
@@ -179,7 +178,6 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <nav class="nav" id="nav">
-  <a class="logo hide" href="#"><svg viewBox="0 0 28 18"><defs><linearGradient id="mg" x1="0" x2="1"><stop offset="0" stop-color="#f4d898"/><stop offset="1" stop-color="#c8913f"/></linearGradient><g id="mark"><path d="M3 17 9 1h3L6 17zM10 17 16 1h3l-6 16zM17 17 23 1h3l-6 16z" fill="url(#mg)"/></g></defs><use href="#mark"/></svg>HyperDesign</a>
   <div class="links hide"><a href="#about">ABOUT</a><a href="#canvas">CANVAS</a><a href="#reviews">REVIEWS</a><a href="studio.html">STUDIO</a></div>
   <a class="navlogin hide" href="auth.html?mode=login">LOG IN</a>
   <a class="navsign hide" href="auth.html?mode=signup">SIGN UP</a>
@@ -252,7 +250,7 @@ const bH=scrambler($('#secB .h'),[0,0.27]), bE=scrambler($('#secB .eyebrow'),[0]
 const cH=scrambler($('#secC .h'),[0,0.27]), cE=scrambler($('#secC .eyebrow'),[0]);
 const rH=scrambler($('#revWrap .h'),[0,0.27]), rE=scrambler($('#revWrap .eyebrow'),[0]);
 [heroH,heroE,bH,bE,cH,cE,rH,rE].forEach(s=>s.reset());
-const heroP=$('#hero .p'), pri=$('#hero .pri'), bP=$('#secB .p');
+const heroP=$('#hero .p'), pri=$('#hero .pri'), brandEl=$('#hero .brand'), bP=$('#secB .p');
 
 /* ---------- 4x4 matrices (column major) ---------- */
 const M={
@@ -727,13 +725,14 @@ if(location.hash.slice(1) in NAV_S) scrollTo(0,NAV_S[location.hash.slice(1)]*K);
 function intro(now){
   const t=(now-t0)/1000;
   navEls.forEach(e=>e.style.opacity=clamp((t-0.067)/0.067));
+  brandEl.style.opacity=clamp((t-0.04)/0.26);
   if(t>=0.13&&!heroE._p){heroE._p=1;heroE.play(now);heroH.play(now);}
   const pg=eo(clamp((t-0.83)/0.30));
   pri.style.opacity=pg>0?1:0; pri.style.clipPath=`inset(0 ${(1-pg)*100}% 0 0 round 999px)`;
   heroP.style.opacity=clamp((t-0.97)/0.33);
   return t;
 }
-function finishIntro(){navEls.forEach(e=>e.style.opacity=1);heroE.done();heroH.done();pri.style.opacity=1;pri.style.clipPath='none';heroP.style.opacity=1;rH.done();rE.done();}
+function finishIntro(){navEls.forEach(e=>e.style.opacity=1);brandEl.style.opacity=1;heroE.done();heroH.done();pri.style.opacity=1;pri.style.clipPath='none';heroP.style.opacity=1;rH.done();rE.done();}
 
 /* ---------- loop: smoothed scroll (Lenis-like), everything scrubbed ---------- */
 let sSm=0, last=null;
