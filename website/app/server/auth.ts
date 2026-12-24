@@ -1,8 +1,9 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { resolve } from 'path';
-import { createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'crypto';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DEFAULT_GOOGLE_CLIENT_ID = '482003177465-gi55ecb9sfupj4e4vr6ntj2qerulbf6h.apps.googleusercontent.com';
 
 type User = { name: string; email: string; salt: string; hash: string; createdAt: number };
 type Pending = { name: string; email: string; salt: string; hash: string; otpHash: string; otpExp: number; tries: number; lastSent: number };
@@ -68,6 +69,39 @@ export function createAuthHandler(env: Record<string, string | undefined>) {
     const p = Buffer.from(JSON.stringify({ e: u.email, n: u.name, x: Date.now() + 7 * 864e5 })).toString('base64url');
     return p + '.' + createHmac('sha256', secret()).update(p).digest('base64url');
   };
+  const verifyToken = (token: string) => {
+    const [p, sig] = String(token || '').split('.');
+    if (!p || !sig) return null;
+    const want = Buffer.from(createHmac('sha256', secret()).update(p).digest('base64url'));
+    const got = Buffer.from(sig);
+    if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
+    try {
+      const d = JSON.parse(Buffer.from(p, 'base64url').toString('utf8'));
+      return d && typeof d.e === 'string' && typeof d.x === 'number' && d.x > Date.now() ? d : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const stateKvKey = (email: string) => 'hd:state:' + email;
+  const stateFile = (email: string) => resolve(DATA_DIR, 'state', createHash('sha256').update(email).digest('hex') + '.json');
+  const readUserState = async (email: string): Promise<Record<string, { at: number; v: unknown }>> => {
+    try {
+      const raw = kv ? await kvCmd(['GET', stateKvKey(email)]) : existsSync(stateFile(email)) ? readFileSync(stateFile(email), 'utf8') : '';
+      const parsed = typeof raw === 'string' && raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  };
+  const writeUserState = async (email: string, state: Record<string, { at: number; v: unknown }>) => {
+    if (kv) {
+      await kvCmd(['SET', stateKvKey(email), JSON.stringify(state)]);
+      return;
+    }
+    mkdirSync(resolve(DATA_DIR, 'state'), { recursive: true });
+    writeFileSync(stateFile(email), JSON.stringify(state));
+  };
 
   async function sendOtp(to: string, name: string, code: string) {
     if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) return false;
@@ -98,26 +132,50 @@ export function createAuthHandler(env: Record<string, string | undefined>) {
       res.end(JSON.stringify(body));
     };
     try {
-      if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
-      let body: any = req.body;
-      if (!body || typeof body !== 'object') {
+      const readBody = async (limit = 100000): Promise<any> => {
+        const parsed = req.body;
+        if (parsed && typeof parsed === 'object') return parsed;
         const raw = await new Promise<string>((done) => {
           let s = '';
           req.on('data', (c: Buffer) => {
             s += c;
-            if (s.length > 100000) req.destroy();
+            if (s.length > limit) {
+              req.destroy();
+              done('');
+            }
           });
           req.on('end', () => done(s));
           req.on('error', () => done(''));
         });
         try {
-          body = JSON.parse(raw || '{}');
+          return JSON.parse(raw || '{}');
         } catch {
-          body = {};
+          return {};
         }
-      }
+      };
       // Vite middleware strips the mount prefix; Vercel functions get the full /api/auth/... path.
       const route = (req.url || '').split('?')[0].replace(/^\/api\/auth/, '');
+
+      if (route === '/state') {
+        const session = verifyToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+        if (!session) return json(401, { error: 'Please log in.' });
+        if (req.method === 'GET') return json(200, { state: await readUserState(session.e) });
+        if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
+        const body = await readBody(2_000_000);
+        const key = String(body.key || '');
+        if (key !== 'landscape' && key !== 'board') return json(400, { error: 'Unknown state key.' });
+        const at = Number(body.at) || Date.now();
+        const state = await readUserState(session.e);
+        // Last write wins; an older timestamp never overwrites newer saved data.
+        if (!state[key] || at >= Number(state[key].at || 0)) {
+          state[key] = { at, v: body.v };
+          await writeUserState(session.e, state);
+        }
+        return json(200, { ok: true });
+      }
+
+      if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
+      const body = await readBody();
       const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
       const db = await readDb();
@@ -194,6 +252,27 @@ export function createAuthHandler(env: Record<string, string | undefined>) {
         const b = Buffer.from(hashPass(password, user.salt), 'hex');
         if (a.length !== b.length || !timingSafeEqual(a, b)) return json(401, { error: 'Incorrect email or password.' });
         return json(200, { ok: true, token: makeToken(user), user: { name: user.name, email: user.email } });
+      }
+
+      if (route === '/google') {
+        const credential = String(body.credential || '');
+        if (!credential) return json(400, { error: 'Missing Google credential.' });
+        const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
+        const info: any = r.ok ? await r.json() : null;
+        const clientId = env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
+        if (!info || info.aud !== clientId || typeof info.email !== 'string' || String(info.email_verified) !== 'true') {
+          return json(401, { error: 'Google sign-in could not be verified. Please try again.' });
+        }
+        const gEmail = info.email.trim().toLowerCase();
+        if (!EMAIL_RE.test(gEmail) || gEmail.length > 254) return json(400, { error: 'Please enter a valid email address.' });
+        const gName = String(info.name || '').trim().slice(0, 80) || gEmail.split('@')[0];
+        const existing = db.users[gEmail];
+        const gUser: User = existing || { name: gName, email: gEmail, salt: '', hash: '', createdAt: Date.now() };
+        if (!existing) {
+          db.users[gEmail] = gUser;
+          await writeDb(db);
+        }
+        return json(200, { ok: true, token: makeToken(gUser), user: { name: gUser.name || gName, email: gEmail } });
       }
 
       return json(404, { error: 'Not found' });

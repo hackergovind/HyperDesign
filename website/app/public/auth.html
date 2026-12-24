@@ -260,10 +260,12 @@ function decodeJwt(t){
   const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
   return JSON.parse(decodeURIComponent(atob(b).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));
 }
-function onCred(res){
+async function onCred(res){
   try{
     const p=decodeJwt(res.credential);
-    done({sub:p.sub,name:p.name,email:p.email,picture:p.picture,credential:res.credential,provider:'google'});
+    let token;
+    try{ const d=await api('google',{credential:res.credential}); token=d.token; }catch(e){}
+    done({sub:p.sub,name:p.name,email:p.email,picture:p.picture,credential:res.credential,provider:'google',token});
   }catch(err){
     showErr('Sign-in response could not be read. Please try again.');
   }
