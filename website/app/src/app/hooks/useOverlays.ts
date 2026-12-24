@@ -1,0 +1,88 @@
+import { useState, type Dispatch, type SetStateAction } from 'react';
+
+export interface OverlaysState {
+  searchModalOpen: boolean;
+  setSearchModalOpen: Dispatch<SetStateAction<boolean>>;
+  diagramsPopupOpen: boolean;
+  setDiagramsPopupOpen: Dispatch<SetStateAction<boolean>>;
+  promptModalOpen: boolean;
+  setPromptModalOpen: Dispatch<SetStateAction<boolean>>;
+  shareModalOpen: boolean;
+  setShareModalOpen: Dispatch<SetStateAction<boolean>>;
+  exportModalOpen: boolean;
+  setExportModalOpen: Dispatch<SetStateAction<boolean>>;
+  shortcutsModalOpen: boolean;
+  setShortcutsModalOpen: Dispatch<SetStateAction<boolean>>;
+  mcpModalOpen: boolean;
+  setMcpModalOpen: Dispatch<SetStateAction<boolean>>;
+  libraryOpen: boolean;
+  setLibraryOpen: Dispatch<SetStateAction<boolean>>;
+  noteOpen: boolean;
+  setNoteOpen: Dispatch<SetStateAction<boolean>>;
+  docsOpen: boolean;
+  setDocsOpen: Dispatch<SetStateAction<boolean>>;
+  docsInitialSlug: string | null;
+  setDocsInitialSlug: Dispatch<SetStateAction<string | null>>;
+  simLabOpen: boolean;
+  setSimLabOpen: Dispatch<SetStateAction<boolean>>;
+  openDocs: (slug: string | null) => void;
+  closeModals: () => void;
+}
+
+export function useOverlays(): OverlaysState {
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [diagramsPopupOpen, setDiagramsPopupOpen] = useState(false);
+  const [promptModalOpen, setPromptModalOpen] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
+  const [mcpModalOpen, setMcpModalOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false);
+  const [docsInitialSlug, setDocsInitialSlug] = useState<string | null>(null);
+  const [simLabOpen, setSimLabOpen] = useState(false);
+
+  const openDocs = (slug: string | null) => {
+    setDocsInitialSlug(slug);
+    setDocsOpen(true);
+  };
+
+  const closeModals = () => {
+    setSearchModalOpen(false);
+    setPromptModalOpen(false);
+    setShareModalOpen(false);
+    setExportModalOpen(false);
+    setShortcutsModalOpen(false);
+    setMcpModalOpen(false);
+  };
+
+  return {
+    searchModalOpen,
+    setSearchModalOpen,
+    diagramsPopupOpen,
+    setDiagramsPopupOpen,
+    promptModalOpen,
+    setPromptModalOpen,
+    shareModalOpen,
+    setShareModalOpen,
+    exportModalOpen,
+    setExportModalOpen,
+    shortcutsModalOpen,
+    setShortcutsModalOpen,
+    mcpModalOpen,
+    setMcpModalOpen,
+    libraryOpen,
+    setLibraryOpen,
+    noteOpen,
+    setNoteOpen,
+    docsOpen,
+    setDocsOpen,
+    docsInitialSlug,
+    setDocsInitialSlug,
+    simLabOpen,
+    setSimLabOpen,
+    openDocs,
+    closeModals,
+  };
+}

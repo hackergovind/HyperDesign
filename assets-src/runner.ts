@@ -1,8 +1,8 @@
 // HyperDesign engine runner: stdin JSON {command, payload} -> stdout JSON {ok, result|error}
-import { INITIAL_LANDSCAPE, OBJECT_KINDS, SAMPLE_LANDSCAPE_PATCH } from './vendor/data/catalog';
-import { EXTRA_SYSTEM_NODES } from './vendor/data/extraSystemNodes';
-import { validateDiagramGraph } from './vendor/data/svgRegistry';
-import { buildProductionTemplate, runArchitectureSimulation } from './vendor/simulation/engine';
+import { INITIAL_LANDSCAPE, OBJECT_KINDS, SAMPLE_LANDSCAPE_PATCH } from '../website/app/src/data/catalog';
+import { EXTRA_SYSTEM_NODES } from '../website/app/src/data/extraSystemNodes';
+import { validateDiagramGraph } from '../website/app/src/data/svgRegistry';
+import { buildProductionTemplate, runArchitectureSimulation } from '../website/app/src/simulation/engine';
 
 type AnyObj = Record<string, any>;
 

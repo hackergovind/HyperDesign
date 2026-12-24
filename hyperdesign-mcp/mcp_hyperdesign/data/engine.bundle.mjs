@@ -1,4 +1,4 @@
-// assets-src/vendor/data/catalog.ts
+// website/app/src/data/catalog.ts
 var OBJECT_KINDS = [
   // Level 1
   { kind: "person", label: "Person", level: 1, accent: "#38bdf8", border: "#0284c7", badgeBg: "rgba(56,189,248,0.14)", defaultWidth: 204, defaultHeight: 114 },
@@ -402,7 +402,7 @@ var SAMPLE_LANDSCAPE_PATCH = {
   ]
 };
 
-// assets-src/vendor/data/extraSystemNodes.ts
+// website/app/src/data/extraSystemNodes.ts
 var EXTRA_SYSTEM_SPECS = [
   // Traffic / Networking / Edge (8)
   { slug: "anycast-dns", name: "Anycast DNS (Route 53)", category: "traffic", categoryLabel: "Traffic / API", subtitle: "Geo-routed global DNS resolution with health checks", inType: "http", outType: "http", accent: "#2563eb" },
@@ -471,7 +471,7 @@ var EXTRA_SYSTEM_NODES = EXTRA_SYSTEM_SPECS.map((s, idx) => ({
   }
 }));
 
-// assets-src/vendor/data/svgRegistry.ts
+// website/app/src/data/svgRegistry.ts
 var PORT_COMPAT = {
   http: ["http", "json", "event", "grpc"],
   grpc: ["grpc", "http", "json"],
@@ -555,7 +555,7 @@ function validateDiagramGraph(diagram, allObjects, allConnections) {
   };
 }
 
-// assets-src/vendor/simulation/engine.ts
+// website/app/src/simulation/engine.ts
 var TRAFFIC_PATTERNS = [
   {
     id: "steady",

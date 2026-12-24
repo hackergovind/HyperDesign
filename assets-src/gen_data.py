@@ -3,7 +3,7 @@ import json, subprocess, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PKG = ROOT / "hyperdesign-mcp" / "mcp_hyperdesign"
 BUNDLE = PKG / "data" / "engine.bundle.mjs"
-MANIFEST = ROOT.parent / "SystemDesignSimulation-hallmark" / "app" / "public" / "svgs" / "manifest.json"
+MANIFEST = ROOT / "website" / "app" / "public" / "svgs" / "manifest.json"
 DATA = PKG / "data"
 DATA.mkdir(parents=True, exist_ok=True)
 
