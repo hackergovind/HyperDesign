@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 18'%3E%3Cpath d='M3 17 9 1h3L6 17zM10 17 16 1h3l-6 16zM17 17 23 1h3l-6 16z' fill='%23e7bd64'/%3E%3C/svg%3E">
+<title>Log In — HyperDesign</title>
+<link rel="stylesheet" href="theme.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#0e0904;--hi:#f7e6c4;--gold:#e7bd64;--deep:#a56e36;--ink:#f5f4f7;--grey:rgba(245,244,247,.62);--line:rgba(231,189,100,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+
+/* animated gold fibre backdrop (canvas) + readability vignette */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;display:block;width:100%;height:100%}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(62% 64% at 50% 50%,rgba(14,9,4,.62) 0%,rgba(14,9,4,.28) 52%,rgba(14,9,4,0) 82%)}
+
+.top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px clamp(20px,4vw,46px)}
+.logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:400;letter-spacing:-.01em}
+.logo svg{width:28px;height:18px}
+.back{font-size:11.5px;font-weight:600;letter-spacing:.09em;color:var(--grey);transition:color .3s;white-space:nowrap}
+.back:hover{color:var(--hi)}
+
+main{position:relative;z-index:2;flex:1;display:grid;place-items:center;padding:10px 18px 54px}
+.card{width:min(460px,100%);border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(26,18,9,.82),rgba(14,9,4,.78));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 34px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);padding:38px clamp(22px,5vw,38px) 30px}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:11px;font-weight:500;letter-spacing:.24em;color:rgba(245,244,247,.6);text-transform:uppercase}
+h1{font-family:"Kola","Geist",system-ui,sans-serif;font-weight:400;font-size:clamp(32px,5vw,42px);line-height:1.08;letter-spacing:-.022em;color:var(--ink);margin-top:16px}
+.sub{color:var(--grey);font-size:14.5px;line-height:1.5;margin-top:14px;letter-spacing:-.003em}
+.sub b{color:var(--hi);font-weight:500}
+.tabs{display:inline-flex;gap:4px;margin-top:22px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03)}
+.tabs a{display:block;padding:8px 20px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.09em;color:var(--grey);transition:color .25s,background .25s}
+.tabs a[aria-current="true"]{background:linear-gradient(180deg,#f6dd9d,#e7bd64);color:#231605}
+.tabs a:not([aria-current="true"]):hover{color:var(--hi)}
+
+form{display:flex;flex-direction:column;margin-top:18px}
+.field{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.field:first-child{margin-top:0}
+.field label,.lab{font-size:10.5px;font-weight:600;letter-spacing:.12em;color:var(--grey)}
+.field input,.otp{height:46px;width:100%;border-radius:12px;border:1px solid rgba(231,189,100,.2);background:rgba(255,255,255,.035);color:var(--ink);padding:0 14px;font:inherit;font-size:14.5px;outline:none;transition:border-color .25s,background .25s}
+.field input::placeholder{color:rgba(245,244,247,.32)}
+.field input:focus,.otp:focus{border-color:rgba(231,189,100,.75);background:rgba(255,255,255,.05)}
+.submit{margin-top:18px;height:46px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6dd9d,#e7bd64);color:#231605;font-family:inherit;font-size:11.5px;font-weight:600;letter-spacing:.09em;cursor:pointer;transition:filter .25s,opacity .25s}
+.submit:hover{filter:brightness(1.06)}
+.submit:disabled{opacity:.6;cursor:default}
+.err{color:#f0b3a6;font-size:13px;line-height:1.45;margin-top:10px;display:none}
+.err.show{display:block}
+.err.ok{color:var(--gold)}
+.otp{height:54px;margin-top:10px;text-align:center;font-size:22px;font-weight:600;letter-spacing:.48em;text-indent:.48em}
+.otp::placeholder{letter-spacing:.4em;text-indent:.4em;font-size:16px;font-weight:400;color:rgba(245,244,247,.25)}
+.hint{margin-top:10px;font-size:12.5px;line-height:1.5;color:var(--gold);text-align:center}
+.alt{margin-top:14px;font-size:12.5px;color:var(--grey);text-align:center}
+.alt a{color:var(--gold);font-weight:500}
+.alt a:hover{text-decoration:underline}
+.or{display:flex;align-items:center;gap:12px;margin-top:22px;color:rgba(245,244,247,.38);font-size:10px;font-weight:600;letter-spacing:.14em}
+.or::before,.or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.07)}
+#gbtn{display:flex;justify-content:center;min-height:44px;margin-top:16px}
+.note{margin-top:14px;font-size:12.5px;line-height:1.5;color:var(--grey);text-align:center}
+.note.err{color:#f0b3a6}
+#signed{margin-top:20px;padding:13px 16px;border-radius:14px;border:1px solid rgba(231,189,100,.3);background:rgba(231,189,100,.07);font-size:13px;line-height:1.55;display:none}
+#signed b{font-weight:600;color:var(--hi)}
+#signed a{color:var(--gold);font-weight:600}
+.foot{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.06);font-size:13px;color:var(--grey);text-align:center}
+.foot a{color:var(--gold);font-weight:500}
+.foot a:hover{text-decoration:underline}
+.legal{margin-top:16px;text-align:center;font-size:10.5px;letter-spacing:.08em;color:rgba(245,244,247,.38);text-transform:uppercase}
+@media (max-width:480px){
+  .card{padding:30px 20px 24px}
+  .top{padding:20px 18px}
+  .logo{font-size:17px}
+  .logo svg{width:24px;height:16px}
+  .back{font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="logo" href="/"><svg viewBox="0 0 28 18" aria-hidden="true"><defs><linearGradient id="mg" x1="0" x2="1"><stop offset="0" stop-color="#f4d898"/><stop offset="1" stop-color="#c8913f"/></linearGradient><g id="mark"><path d="M3 17 9 1h3L6 17zM10 17 16 1h3l-6 16zM17 17 23 1h3l-6 16z" fill="url(#mg)"/></g></defs><use href="#mark"/></svg>HyperDesign</a>
+  <a class="back" href="/">← BACK TO HOME</a>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="ttl">
+    <div class="eyebrow"><span>ACCOUNT ACCESS</span></div>
+    <h1 id="ttl">Welcome Back.</h1>
+    <p class="sub" id="sub">Sign in to pick up your architecture where you left off.</p>
+
+    <nav class="tabs" aria-label="Log in or sign up">
+      <a href="auth.html?mode=login" data-mode="login" aria-current="true">LOG IN</a>
+      <a href="auth.html?mode=signup" data-mode="signup" aria-current="false">SIGN UP</a>
+    </nav>
+
+    <form id="form" novalidate>
+      <div class="field" id="fName" hidden>
+        <label for="inName">FULL NAME</label>
+        <input id="inName" name="name" autocomplete="name" placeholder="Ada Lovelace" maxlength="80">
+      </div>
+      <div class="field">
+        <label for="inEmail">EMAIL</label>
+        <input id="inEmail" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254">
+      </div>
+      <div class="field">
+        <label for="inPass">PASSWORD</label>
+        <input id="inPass" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" maxlength="128">
+      </div>
+      <p class="err" id="formErr" role="alert"></p>
+      <button class="submit" id="submitBtn" type="submit">LOG IN</button>
+    </form>
+
+    <div id="otpStep" hidden>
+      <form id="otpForm" novalidate>
+        <label class="lab" for="inOtp">6-DIGIT CODE</label>
+        <input class="otp" id="inOtp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+        <p class="err" id="otpErr" role="alert"></p>
+        <button class="submit" id="verifyBtn" type="submit">VERIFY &amp; CREATE ACCOUNT</button>
+      </form>
+      <p class="hint" id="devHint" hidden></p>
+      <p class="alt"><a href="#" id="resend">Resend code</a> &nbsp;·&nbsp; <a href="#" id="editEmail">Use a different email</a></p>
+    </div>
+
+    <div class="or" id="orDiv"><span>OR CONTINUE WITH GOOGLE</span></div>
+    <div id="gbtn"></div>
+    <p class="note" id="note" role="status">Secure sign-in with Google — we never see your password.</p>
+    <div id="signed" role="status"></div>
+
+    <div class="foot" id="foot"></div>
+    <div class="legal">Protected by Google OAuth · HyperDesign Studio</div>
+  </section>
+</main>
+
+<script>
+/* ---------- animated gold fibre backdrop ---------- */
+(()=>{
+const cv=document.getElementById('bg'), g=cv&&cv.getContext('2d');
+if(!cv||!g) return;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,FX=0,FY=0,R=0,strands=[],dust=[],raf=0;
+const rand=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;})(20261225);
+function build(){
+  const portrait=W/H<0.95;
+  const DPR=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  g.setTransform(DPR,0,0,DPR,0,0);
+  FX=portrait?W*0.94:W*0.86; FY=portrait?H*0.4:H*0.52;
+  R=Math.hypot(W,H)*1.05;
+  strands=[];
+  const N=portrait?56:76, spread=portrait?1.35:1.05;
+  for(let i=0;i<N;i++){
+    const u=(i+0.5)/N;
+    strands.push({
+      ang:Math.PI+(u-0.5)*2*spread+(rand()-0.5)*0.1,
+      len:(0.42+rand()*0.8)*R,
+      w:0.5+rand()*1.2,
+      a:0.1+rand()*0.34,
+      ph:rand()*6.283,
+      sp:0.22+rand()*0.5,
+      wob:10+rand()*52,
+      cv:(rand()-0.5)*0.35
+    });
+  }
+  dust=[];
+  for(let i=0;i<34;i++) dust.push({ang:Math.PI+(rand()-0.5)*2.3,r0:rand(),sp:0.004+rand()*0.01,sz:0.6+rand()*1.5,ph:rand()*6.283,tw:0.4+rand()*1.2});
+}
+function draw(t){
+  g.globalCompositeOperation='source-over';
+  g.fillStyle='#0e0904'; g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='lighter';
+  const pulse=1+Math.sin(t*0.7)*0.07;
+  const hz=g.createRadialGradient(FX,FY,0,FX,FY,Math.max(W,H)*0.55*pulse);
+  hz.addColorStop(0,'rgba(255,236,190,0.32)');
+  hz.addColorStop(0.16,'rgba(231,189,100,0.15)');
+  hz.addColorStop(0.45,'rgba(165,110,54,0.07)');
+  hz.addColorStop(1,'rgba(165,110,54,0)');
+  g.fillStyle=hz; g.fillRect(0,0,W,H);
+  for(const s of strands){
+    const th=s.ang+Math.sin(t*s.sp*0.35+s.ph)*0.03;
+    const dx=Math.cos(th), dy=Math.sin(th), px=-dy, py=dx;
+    const wob=Math.sin(t*s.sp+s.ph)*s.wob;
+    const L=s.len;
+    const eX=FX+dx*L, eY=FY+dy*L;
+    const c1x=FX+dx*L*0.32+px*(wob+s.cv*L*0.1), c1y=FY+dy*L*0.32+py*(wob+s.cv*L*0.1);
+    const c2x=FX+dx*L*0.7-px*(wob*0.75), c2y=FY+dy*L*0.7-py*(wob*0.75);
+    const gr=g.createLinearGradient(FX,FY,eX,eY);
+    gr.addColorStop(0,'rgba(255,240,200,'+(s.a*1.7).toFixed(3)+')');
+    gr.addColorStop(0.2,'rgba(231,189,100,'+(s.a*0.85).toFixed(3)+')');
+    gr.addColorStop(0.55,'rgba(180,128,60,'+(s.a*0.32).toFixed(3)+')');
+    gr.addColorStop(1,'rgba(165,110,54,0)');
+    g.strokeStyle=gr;
+    g.lineWidth=s.w*3.4; g.globalAlpha=0.22;
+    g.beginPath(); g.moveTo(FX,FY); g.bezierCurveTo(c1x,c1y,c2x,c2y,eX,eY); g.stroke();
+    g.lineWidth=s.w; g.globalAlpha=1;
+    g.beginPath(); g.moveTo(FX,FY); g.bezierCurveTo(c1x,c1y,c2x,c2y,eX,eY); g.stroke();
+  }
+  const core=g.createRadialGradient(FX,FY,0,FX,FY,150*pulse);
+  core.addColorStop(0,'rgba(255,248,224,0.88)');
+  core.addColorStop(0.12,'rgba(247,230,196,0.48)');
+  core.addColorStop(0.4,'rgba(231,189,100,0.16)');
+  core.addColorStop(1,'rgba(231,189,100,0)');
+  g.fillStyle=core; g.globalAlpha=1; g.beginPath(); g.arc(FX,FY,150*pulse,0,6.283); g.fill();
+  const maxR=R*0.95;
+  for(const d of dust){
+    const r=((d.r0+t*d.sp)%1)*maxR;
+    const x=FX+Math.cos(d.ang)*r, y=FY+Math.sin(d.ang)*r;
+    const tw=0.5+0.5*Math.sin(t*d.tw+d.ph);
+    g.globalAlpha=0.12+tw*0.5*(1-r/maxR);
+    g.fillStyle='rgba(247,230,196,1)';
+    g.beginPath(); g.arc(x,y,d.sz,0,6.283); g.fill();
+  }
+  g.globalAlpha=1;
+}
+function start(){
+  cancelAnimationFrame(raf);
+  build();
+  if(RM){ draw(0.6); return; }
+  const loop=now=>{ draw(now/1000); raf=requestAnimationFrame(loop); };
+  raf=requestAnimationFrame(loop);
+}
+function onResize(){ W=innerWidth; H=innerHeight; start(); }
+addEventListener('resize',onResize);
+onResize();
+})();
+
+/* ---------- auth flow: email + password (OTP verified) and Google ---------- */
+(()=>{
+/* public client id from the Google OAuth web client — the client secret is never shipped to the browser */
+const CLIENT_ID='482003177465-gi55ecb9sfupj4e4vr6ntj2qerulbf6h.apps.googleusercontent.com';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COPY={
+  login:{title:'Log In — HyperDesign',h:'Welcome Back.',sub:'Sign in to pick up your architecture where you left off.',cta:'LOG IN',foot:'New to HyperDesign? <a href="auth.html?mode=signup" data-mode="signup">Create an account</a>',note:'Secure sign-in with Google — we never see your password.'},
+  signup:{title:'Sign Up — HyperDesign',h:'Create Your Account.',sub:'One account and your first system model is minutes away.',cta:'CREATE ACCOUNT',foot:'Already have an account? <a href="auth.html?mode=login" data-mode="login">Log in</a>',note:'Secure sign-up with Google — we never see your password.'},
+  verify:{title:'Verify Email — HyperDesign',h:'Check Your Inbox.',cta:'VERIFY & CREATE ACCOUNT',foot:'Wrong email? <a href="#" id="editEmail2">Use a different email</a>'}
+};
+let step=new URLSearchParams(location.search).get('mode')==='signup'?'signup':'login';
+let pending={email:'',name:''};
+
+function msg(sel,text,ok){const el=$(sel);el.textContent=text;el.classList.add('show');el.classList.toggle('ok',!!ok);}
+function hide(sel){$(sel).classList.remove('show','ok');}
+function showErr(t){const n=$('#note');n.hidden=false;n.textContent=t;n.classList.add('err');}
+function done(user){
+  localStorage.setItem('hd_user',JSON.stringify(Object.assign({},user,{at:Date.now()})));
+  location.href='studio.html';
+}
+async function api(path,body){
+  let r,d={};
+  try{
+    r=await fetch('/api/auth/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    try{d=await r.json();}catch(e){}
+  }catch(e){ throw new Error('Network error — is the dev server running?'); }
+  if(!r.ok) throw new Error(d.error||'Something went wrong. Please try again.');
+  return d;
+}
+function decodeJwt(t){
+  const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+  return JSON.parse(decodeURIComponent(atob(b).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+}
+function onCred(res){
+  try{
+    const p=decodeJwt(res.credential);
+    done({sub:p.sub,name:p.name,email:p.email,picture:p.picture,credential:res.credential,provider:'google'});
+  }catch(err){
+    showErr('Sign-in response could not be read. Please try again.');
+  }
+}
+function renderGoogle(){
+  if(step==='verify') return true;
+  const g=window.google&&window.google.accounts&&window.google.accounts.id, box=$('#gbtn');
+  if(!g) return false;
+  box.innerHTML='';
+  g.initialize({client_id:CLIENT_ID,callback:onCred,ux_mode:'popup',auto_select:false,cancel_on_tap_outside:true});
+  const w=Math.min(380,Math.max(200,Math.floor(box.clientWidth||360)));
+  g.renderButton(box,{type:'standard',theme:'filled_black',size:'large',shape:'pill',text:step==='login'?'signin_with':'signup_with',logo_alignment:'center',width:w});
+  return true;
+}
+let tries=0;
+function ensureGoogle(){
+  if(step==='verify') return;
+  if(renderGoogle()){const n=$('#note');if(n.classList.contains('err')){n.textContent=COPY[step].note;n.classList.remove('err');}return;}
+  if(++tries<8) setTimeout(ensureGoogle,700);
+  else showErr('Could not load Google Sign-In. Check your connection and reload.');
+}
+function showSigned(){
+  let u=null; try{u=JSON.parse(localStorage.getItem('hd_user')||'null');}catch(e){}
+  const el=$('#signed');
+  if(!u||!u.email){el.style.display='none';return;}
+  el.style.display='block';
+  el.innerHTML='Signed in as <b>'+esc(u.name||u.email)+'</b> ('+esc(u.email)+') · <a href="studio.html">Continue to Studio →</a> · <a href="#" id="sout">Sign out</a>';
+  el.querySelector('#sout').addEventListener('click',e=>{e.preventDefault();localStorage.removeItem('hd_user');showSigned();});
+}
+function setStep(s){
+  step=s;
+  const c=COPY[s];
+  document.title=c.title;
+  $('#ttl').textContent=c.h;
+  const sub=$('#sub');
+  if(s==='verify') sub.innerHTML='Enter the 6-digit code we sent to <b>'+esc(pending.email)+'</b>. It expires in 10 minutes.';
+  else sub.textContent=c.sub;
+  $('#foot').innerHTML=c.foot;
+  $('#form').hidden=s==='verify';
+  $('#otpStep').hidden=s!=='verify';
+  $('#fName').hidden=s!=='signup';
+  $('#inPass').setAttribute('autocomplete',s==='login'?'current-password':'new-password');
+  $('#submitBtn').textContent=c.cta||'';
+  const google=s!=='verify';
+  $('#orDiv').hidden=!google; $('#gbtn').hidden=!google; $('#note').hidden=!google;
+  if(google){$('#note').textContent=c.note;$('#note').classList.remove('err');}
+  hide('#formErr'); hide('#otpErr');
+  document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.mode===(s==='login'?'login':'signup')?'true':'false'));
+  if(step==='verify'){ $('#devHint').hidden=true; }
+  renderGoogle();
+  showSigned();
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[data-mode]');
+  if(a){
+    e.preventDefault();
+    const m=a.dataset.mode;
+    history.replaceState(null,'','auth.html?mode='+m);
+    setStep(m);
+    return;
+  }
+  if(e.target.closest('#editEmail, #editEmail2')){
+    e.preventDefault();
+    setStep('signup');
+    setTimeout(()=>$('#inEmail').focus(),60);
+    return;
+  }
+  if(e.target.closest('#resend')){
+    e.preventDefault();
+    resend();
+  }
+});
+async function resend(){
+  const btn=$('#resend'); if(btn.dataset.busy) return; btn.dataset.busy='1';
+  hide('#otpErr');
+  try{
+    const d=await api('signup/request-otp',{name:$('#inName').value.trim(),email:pending.email,password:$('#inPass').value});
+    if(d.dev&&d.otp){$('#devHint').textContent='Dev mode (no SMTP configured): your code is '+d.otp;$('#devHint').hidden=false;}
+    msg('#otpErr','A new code was sent to '+pending.email+'.',true);
+  }catch(err){ msg('#otpErr',err.message); }
+  finally{ delete btn.dataset.busy; }
+}
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=$('#submitBtn'); if(btn.disabled) return;
+  const name=$('#inName').value.trim(), email=$('#inEmail').value.trim(), password=$('#inPass').value;
+  hide('#formErr');
+  if(step==='signup'&&name.length<2){ return msg('#formErr','Please enter your full name.'); }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ return msg('#formErr','Please enter a valid email address.'); }
+  if(password.length<8){ return msg('#formErr','Password must be at least 8 characters.'); }
+  btn.disabled=true; btn.textContent='PLEASE WAIT…';
+  try{
+    if(step==='login'){
+      const d=await api('login',{email,password});
+      done({name:d.user.name,email:d.user.email,token:d.token,provider:'email'});
+    }else{
+      const d=await api('signup/request-otp',{name,email,password});
+      pending={email,name};
+      $('#inOtp').value='';
+      setStep('verify');
+      if(d.dev&&d.otp){$('#devHint').textContent='Dev mode (no SMTP configured): your code is '+d.otp;$('#devHint').hidden=false;}
+      setTimeout(()=>$('#inOtp').focus(),60);
+    }
+  }catch(err){ msg('#formErr',err.message); }
+  finally{ btn.disabled=false; btn.textContent=COPY[step==='verify'?'signup':step].cta; }
+});
+$('#inOtp').addEventListener('input',e=>{ e.target.value=e.target.value.replace(/\D/g,'').slice(0,6); });
+$('#otpForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=$('#verifyBtn'); if(btn.disabled) return;
+  const otp=$('#inOtp').value.replace(/\D/g,'');
+  hide('#otpErr');
+  if(otp.length!==6){ return msg('#otpErr','Enter the 6-digit code.'); }
+  btn.disabled=true; btn.textContent='VERIFYING…';
+  try{
+    const d=await api('signup/verify-otp',{email:pending.email,otp});
+    done({name:d.user.name,email:d.user.email,token:d.token,provider:'email'});
+  }catch(err){ msg('#otpErr',err.message); }
+  finally{ btn.disabled=false; btn.textContent='VERIFY & CREATE ACCOUNT'; }
+});
+setStep(step);
+ensureGoogle();
+})();
+</script>
+</body>
+</html>
