@@ -1,5 +1,8 @@
 {
   "name": "hyperdesign-mcp-assets",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "nodemailer": "^11.1.0"
+  }
 }
