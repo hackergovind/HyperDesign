@@ -1,3 +1,3 @@
-import { createAuthHandler } from '../../server/auth';
+import { createAuthHandler } from '../../server/auth.js';
 
-export default createAuthHandler(process.env);
+export default createAuthHandler(process.env, '/state');

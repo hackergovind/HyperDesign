@@ -495,7 +495,9 @@
         } catch {
           throw new Error('Could not reach the auth server. Make sure the Vite server is running.');
         }
-        if (!res.ok) throw new Error(data.error || 'Request failed. Please try again.');
+        if (!res.ok) {
+          throw new Error(data.error || ('Request failed (HTTP ' + res.status + '). Please try again.'));
+        }
         return data;
       }
 

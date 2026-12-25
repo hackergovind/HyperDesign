@@ -9,7 +9,7 @@ type User = { name: string; email: string; salt: string; hash: string; createdAt
 type Pending = { name: string; email: string; salt: string; hash: string; otpHash: string; otpExp: number; tries: number; lastSent: number };
 type DB = { users: Record<string, User>; pending: Record<string, Pending> };
 
-export function createAuthHandler(env: Record<string, string | undefined>) {
+export function createAuthHandler(env: Record<string, string | undefined>, defaultRoute?: string) {
   // Vercel functions have a read-only FS apart from /tmp, so durable users live in KV (Upstash/Vercel KV) when configured.
   const DATA_DIR = env.VERCEL ? '/tmp/hd-auth' : resolve(process.cwd(), '.data');
   const DB_FILE = resolve(DATA_DIR, 'auth.json');
@@ -135,6 +135,13 @@ export function createAuthHandler(env: Record<string, string | undefined>) {
       const readBody = async (limit = 100000): Promise<any> => {
         const parsed = req.body;
         if (parsed && typeof parsed === 'object') return parsed;
+        if (typeof parsed === 'string') {
+          try {
+            return JSON.parse(parsed || '{}');
+          } catch {
+            return {};
+          }
+        }
         const raw = await new Promise<string>((done) => {
           let s = '';
           req.on('data', (c: Buffer) => {
@@ -153,8 +160,8 @@ export function createAuthHandler(env: Record<string, string | undefined>) {
           return {};
         }
       };
-      // Vite middleware strips the mount prefix; Vercel functions get the full /api/auth/... path.
-      const route = (req.url || '').split('?')[0].replace(/^\/api\/auth/, '');
+      // Vite middleware strips the mount prefix; Vercel functions get the full /api/auth/... path (or use defaultRoute fallback).
+      const route = defaultRoute || (req.url || '').split('?')[0].replace(/^\/api\/auth/, '');
 
       if (route === '/state') {
         const session = verifyToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
@@ -215,7 +222,7 @@ export function createAuthHandler(env: Record<string, string | undefined>) {
         }
         delete db.pending[email];
         await writeDb(db);
-        return json(503, { error: 'Email delivery is not configured. Set SMTP_HOST, SMTP_USER, SMTP_PASS in .env.local.' });
+        return json(503, { error: 'Email delivery is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS in your environment variables (or use Google Sign-In).' });
       }
 
       if (route === '/signup/verify-otp') {
