@@ -1,4 +1,4 @@
-import { getSession } from './account';
+import { isSignedIn } from './account';
 
 export type AccountStateKey = 'landscape' | 'board';
 
@@ -7,19 +7,18 @@ export interface StoredState<T> {
   v: T;
 }
 
-const ENDPOINT = '/api/auth/state';
-
 export interface SaveStateResult {
   ok: boolean;
   status: number;
   unauthorized?: boolean;
 }
 
+const ENDPOINT = '/api/auth/state';
+
 export async function fetchAccountState(): Promise<Partial<Record<AccountStateKey, StoredState<unknown>>>> {
-  const token = getSession()?.token;
-  if (!token) return {};
+  if (!isSignedIn()) return {};
   try {
-    const r = await fetch(ENDPOINT, { headers: { Authorization: `Bearer ${token}` } });
+    const r = await fetch(ENDPOINT, { credentials: 'same-origin' });
     if (!r.ok) return {};
     const d = await r.json();
     return d && typeof d.state === 'object' && d.state ? d.state : {};
@@ -33,13 +32,13 @@ export async function saveAccountState(
   v: unknown,
   at: number
 ): Promise<SaveStateResult> {
-  const token = getSession()?.token;
-  if (!token) return { ok: false, status: 401, unauthorized: true };
+  if (!isSignedIn()) return { ok: false, status: 401, unauthorized: true };
   try {
     const r = await fetch(ENDPOINT, {
       method: 'POST',
+      credentials: 'same-origin',
       keepalive: true,
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key, v, at }),
     });
     if (r.status === 401) return { ok: false, status: 401, unauthorized: true };

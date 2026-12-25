@@ -478,8 +478,33 @@
         n.classList.add('err');
       };
 
+      const SESSION_MAX_AGE_S = 2 * 24 * 60 * 60; // 2 days
+
+      function readCookieUser() {
+        try {
+          for (const part of document.cookie.split(';')) {
+            const t = part.trim();
+            if (t.startsWith('hd_user=')) {
+              const u = JSON.parse(decodeURIComponent(t.slice(8)));
+              if (u && u.email && (typeof u.exp !== 'number' || u.exp > Date.now())) return u;
+            }
+          }
+        } catch {}
+        return null;
+      }
+
       function finishAuth(user) {
-        localStorage.setItem('hd_user', JSON.stringify(Object.assign({}, user, { at: Date.now() })));
+        try { localStorage.removeItem('hd_user'); } catch {}
+        if (!readCookieUser() && user && user.email) {
+          const secure = location.protocol === 'https:' ? '; Secure' : '';
+          const payload = encodeURIComponent(JSON.stringify({
+            name: user.name || user.email,
+            email: user.email,
+            provider: user.provider || 'email',
+            exp: Date.now() + SESSION_MAX_AGE_S * 1000
+          }));
+          document.cookie = 'hd_user=' + payload + '; Path=/; Max-Age=' + SESSION_MAX_AGE_S + '; SameSite=Lax' + secure;
+        }
         location.href = safeNext;
       }
 
@@ -565,15 +590,17 @@
       }
 
       function renderSignedBanner() {
-        let u = null;
-        try { u = JSON.parse(localStorage.getItem('hd_user') || 'null'); } catch {}
+        const u = readCookieUser();
         const el = $('#signed');
         if (!u || !u.email) { el.style.display = 'none'; return; }
         el.style.display = 'block';
         el.innerHTML = 'Signed in as <b>' + esc(u.name || u.email) + '</b> (' + esc(u.email) + ') · <a href="studio.html">Open Studio</a> · <a href="#" id="signOutBtn">Sign out</a>';
-        el.querySelector('#signOutBtn').addEventListener('click', (e) => {
+        el.querySelector('#signOutBtn').addEventListener('click', async (e) => {
           e.preventDefault();
-          localStorage.removeItem('hd_user');
+          const secure = location.protocol === 'https:' ? '; Secure' : '';
+          document.cookie = 'hd_user=; Path=/; Max-Age=0; SameSite=Lax' + secure;
+          try { localStorage.removeItem('hd_user'); } catch {}
+          try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
           renderSignedBanner();
         });
       }

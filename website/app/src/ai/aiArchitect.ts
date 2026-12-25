@@ -591,16 +591,33 @@ function pickSafeSlug(rawSlug: string | undefined, name: string): string {
 
 function extractJsonObject(text: string): unknown {
   const cleaned = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    const start = cleaned.indexOf('{');
-    const end = cleaned.lastIndexOf('}');
-    if (start >= 0 && end > start) {
-      return JSON.parse(cleaned.slice(start, end + 1));
+  const tryParse = (s: string) => {
+    try {
+      return { ok: true as const, value: JSON.parse(s) };
+    } catch {
+      return { ok: false as const };
     }
-    throw new Error('Could not parse JSON from Nemotron response');
+  };
+  let res = tryParse(cleaned);
+  if (res.ok) return res.value;
+
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start >= 0 && end > start) {
+    const slice = cleaned.slice(start, end + 1);
+    res = tryParse(slice);
+    if (res.ok) return res.value;
+
+    // Repair trailing commas before } or ] and retry
+    const noTrailingCommas = slice.replace(/,\s*([}\]])/g, '$1');
+    res = tryParse(noTrailingCommas);
+    if (res.ok) return res.value;
+
+    // Retry once after stripping control chars inside output
+    const sanitized = noTrailingCommas.replace(/[\u0000-\u0019]+/g, ' ');
+    return JSON.parse(sanitized);
   }
+  throw new Error('Could not parse JSON from Nemotron response');
 }
 
 function createsCycle(adj: Map<string, string[]>, from: string, to: string): boolean {
@@ -921,10 +938,10 @@ JSON SCHEMA:
     }
   ]
 }
-Include 2 to 3 helpful "subLayers" showing internal architecture of major L1 subsystems (e.g., data ingestion/chunking/embedding, retriever/reranker, payment engine, or booking core).`;
+Include 1 to 2 concise "subLayers" (3 to 4 nodes each) showing internal architecture of key L1 subsystems. Keep descriptions under 14 words so responses stay fast and crisp.`;
 
 /**
- * Generates a workflow using NVIDIA Nemotron 3.5 Lightning (via local Vite proxy /api/nvidia/chat)
+ * Generates a workflow using NVIDIA Nemotron 3.5 Lightning (via proxy /api/nvidia/chat)
  * and automatically validates ports, removes cycles, and lays out nodes.
  * Falls back cleanly to the instant local generator if NVIDIA is unavailable or fails.
  */
@@ -939,7 +956,7 @@ export async function generateArchitectureWithAI(rawPrompt: string): Promise<{
 
   try {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 35000);
+    const timer = window.setTimeout(() => controller.abort(), 58000);
     const res = await fetch('/api/nvidia/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -947,10 +964,10 @@ export async function generateArchitectureWithAI(rawPrompt: string): Promise<{
       body: JSON.stringify({
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: `Design a system architecture for: ${prompt}` },
+          { role: 'user', content: `Design a concise system architecture for: ${prompt}` },
         ],
-        temperature: 0.25,
-        max_tokens: 3600,
+        temperature: 0.2,
+        max_tokens: 4096,
       }),
     });
     window.clearTimeout(timer);

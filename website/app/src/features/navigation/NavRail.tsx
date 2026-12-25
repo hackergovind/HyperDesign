@@ -206,8 +206,8 @@ export function NavRail({
                         <button
                           type="button"
                           data-testid="rail-signout-button"
-                          onClick={() => {
-                            signOut();
+                          onClick={async () => {
+                            await signOut();
                             window.location.href = '/studio.html';
                           }}
                           className="w-full h-8 px-2.5 rounded-md border border-rock-700 bg-rock-800 hover:bg-rock-700 text-rock-100 font-medium flex items-center justify-center gap-1.5 transition"

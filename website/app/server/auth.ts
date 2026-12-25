@@ -4,6 +4,54 @@ import { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeE
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DEFAULT_GOOGLE_CLIENT_ID = '482003177465-gi55ecb9sfupj4e4vr6ntj2qerulbf6h.apps.googleusercontent.com';
+const SESSION_MAX_AGE_S = 2 * 24 * 60 * 60; // 2 days
+const SESSION_MAX_AGE_MS = SESSION_MAX_AGE_S * 1000;
+
+function parseCookies(cookieHeader: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!cookieHeader) return out;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k) out[k] = v;
+  }
+  return out;
+}
+
+function isHttpsReq(req: any, env: Record<string, string | undefined>): boolean {
+  if (env.VERCEL) return true;
+  const proto = String(req?.headers?.['x-forwarded-proto'] || '').toLowerCase();
+  if (proto.includes('https')) return true;
+  return Boolean(req?.socket?.encrypted);
+}
+
+function setSessionCookies(
+  res: any,
+  req: any,
+  env: Record<string, string | undefined>,
+  user: { name: string; email: string; provider?: string },
+  token: string
+) {
+  const secure = isHttpsReq(req, env) ? '; Secure' : '';
+  const exp = Date.now() + SESSION_MAX_AGE_MS;
+  const profile = encodeURIComponent(
+    JSON.stringify({ name: user.name, email: user.email, provider: user.provider || 'email', exp })
+  );
+  res.setHeader('Set-Cookie', [
+    `hd_session=${encodeURIComponent(token)}; Path=/; Max-Age=${SESSION_MAX_AGE_S}; SameSite=Lax; HttpOnly${secure}`,
+    `hd_user=${profile}; Path=/; Max-Age=${SESSION_MAX_AGE_S}; SameSite=Lax${secure}`,
+  ]);
+}
+
+function clearSessionCookies(res: any, req: any, env: Record<string, string | undefined>) {
+  const secure = isHttpsReq(req, env) ? '; Secure' : '';
+  res.setHeader('Set-Cookie', [
+    `hd_session=; Path=/; Max-Age=0; SameSite=Lax; HttpOnly${secure}`,
+    `hd_user=; Path=/; Max-Age=0; SameSite=Lax${secure}`,
+  ]);
+}
 
 type User = { name: string; email: string; salt: string; hash: string; createdAt: number };
 type Pending = { name: string; email: string; salt: string; hash: string; otpHash: string; otpExp: number; tries: number; lastSent: number };
@@ -66,7 +114,7 @@ export function createAuthHandler(env: Record<string, string | undefined>, defau
   };
   const otpHash = (email: string, otp: string) => createHmac('sha256', secret()).update(email + ':' + otp).digest('hex');
   const makeToken = (u: { name: string; email: string }) => {
-    const p = Buffer.from(JSON.stringify({ e: u.email, n: u.name, x: Date.now() + 7 * 864e5 })).toString('base64url');
+    const p = Buffer.from(JSON.stringify({ e: u.email, n: u.name, x: Date.now() + SESSION_MAX_AGE_MS })).toString('base64url');
     return p + '.' + createHmac('sha256', secret()).update(p).digest('base64url');
   };
   const verifyToken = (token: string) => {
@@ -163,8 +211,16 @@ export function createAuthHandler(env: Record<string, string | undefined>, defau
       // Vite middleware strips the mount prefix; Vercel functions get the full /api/auth/... path (or use defaultRoute fallback).
       const route = defaultRoute || (req.url || '').split('?')[0].replace(/^\/api\/auth/, '');
 
+      if (route === '/logout') {
+        clearSessionCookies(res, req, env);
+        return json(200, { ok: true });
+      }
+
       if (route === '/state') {
-        const session = verifyToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+        const cookies = parseCookies(req.headers?.cookie);
+        const cookieToken = cookies.hd_session ? decodeURIComponent(cookies.hd_session) : '';
+        const bearerToken = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+        const session = verifyToken(cookieToken || bearerToken);
         if (!session) return json(401, { error: 'Please log in.' });
         if (req.method === 'GET') return json(200, { state: await readUserState(session.e) });
         if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -246,7 +302,9 @@ export function createAuthHandler(env: Record<string, string | undefined>, defau
         db.users[email] = user;
         delete db.pending[email];
         await writeDb(db);
-        return json(200, { ok: true, token: makeToken(user), user: { name: user.name, email: user.email } });
+        const token = makeToken(user);
+        setSessionCookies(res, req, env, { name: user.name, email: user.email, provider: 'email' }, token);
+        return json(200, { ok: true, user: { name: user.name, email: user.email }, expiresIn: SESSION_MAX_AGE_S });
       }
 
       if (route === '/login') {
@@ -258,7 +316,9 @@ export function createAuthHandler(env: Record<string, string | undefined>, defau
         const a = Buffer.from(user.hash, 'hex');
         const b = Buffer.from(hashPass(password, user.salt), 'hex');
         if (a.length !== b.length || !timingSafeEqual(a, b)) return json(401, { error: 'Incorrect email or password.' });
-        return json(200, { ok: true, token: makeToken(user), user: { name: user.name, email: user.email } });
+        const token = makeToken(user);
+        setSessionCookies(res, req, env, { name: user.name, email: user.email, provider: 'email' }, token);
+        return json(200, { ok: true, user: { name: user.name, email: user.email }, expiresIn: SESSION_MAX_AGE_S });
       }
 
       if (route === '/google') {
@@ -279,7 +339,9 @@ export function createAuthHandler(env: Record<string, string | undefined>, defau
           db.users[gEmail] = gUser;
           await writeDb(db);
         }
-        return json(200, { ok: true, token: makeToken(gUser), user: { name: gUser.name || gName, email: gEmail } });
+        const token = makeToken(gUser);
+        setSessionCookies(res, req, env, { name: gUser.name || gName, email: gEmail, provider: 'google' }, token);
+        return json(200, { ok: true, user: { name: gUser.name || gName, email: gEmail }, expiresIn: SESSION_MAX_AGE_S });
       }
 
       return json(404, { error: 'Not found' });
