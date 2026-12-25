@@ -1,8 +1,9 @@
-import { ArrowUpRight, BookOpen, Trash2, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Bot, CheckCircle2, Play, Trash2, TriangleAlert, Wrench, X } from 'lucide-react';
 import { useState } from 'react';
 import { KIND_MAP } from '../../data/catalog';
 import { runMicroSim, type DeterministicSimOutput } from '../../data/svgRegistry';
 import { getToolDocBySlug } from '../../data/toolDocs';
+import { evaluateSingleNodeBot, resolveNodeBot, type SingleBotReport } from '../../simulation/bots';
 import type { ModelObject, TeamRecord } from '../../types';
 import { ObjectFields } from './ObjectFields';
 import { ObjectSimPanel } from './ObjectSimPanel';
@@ -52,13 +53,25 @@ export function ObjectInspectorPanel({
   onOpenDocs,
 }: ObjectInspectorPanelProps) {
   const [simResult, setSimResult] = useState<DeterministicSimOutput | null>(null);
+  const [botUsers, setBotUsers] = useState<number>(1000);
+  const [botReport, setBotReport] = useState<{ objectId: string; data: SingleBotReport } | null>(null);
   const toolDoc = getToolDocBySlug(obj.svgSlug);
+  const botMeta = resolveNodeBot(obj);
+  const activeBotReport = botReport?.objectId === obj.id ? botReport.data : null;
   const canDrill = obj.level < 3 && obj.kind !== 'person' && obj.kind !== 'bot';
 
   const handleRunMicroSim = () => {
     const res = runMicroSim(obj);
     setSimResult(res);
     onUpdateObject(obj.id, { runtimeState: res.suggestedState });
+  };
+
+  const handleRunBotCheck = (users = botUsers) => {
+    const rep = evaluateSingleNodeBot(obj, users);
+    setBotReport({ objectId: obj.id, data: rep });
+    if (rep.bot.tier === 'evaluable') {
+      onUpdateObject(obj.id, { runtimeState: rep.suggestedState });
+    }
   };
 
   return (
@@ -89,6 +102,105 @@ export function ObjectInspectorPanel({
         <ObjectFields obj={obj} teams={teams} onUpdateObject={onUpdateObject} />
 
         <ProductionSpecsPanel obj={obj} onUpdateObject={onUpdateObject} />
+
+        {/* Deterministic Single-Node Bot Check (incl. RAG & Agentic AI bots) */}
+        <div className="rounded-xl border border-rock-750 bg-rock-900/70 p-3 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Bot className="w-3.5 h-3.5 text-n8n-300 shrink-0" />
+              <span className="font-bold text-rock-0 truncate">{botMeta.label}</span>
+            </div>
+            <span
+              className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold uppercase shrink-0 ${
+                botMeta.tier === 'evaluable'
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-rock-800 text-rock-400'
+              }`}
+            >
+              {botMeta.tier}
+            </span>
+          </div>
+          <p className="text-[10.5px] text-rock-400 leading-snug">{botMeta.roleNote}</p>
+
+          <div className="flex items-center gap-1.5">
+            <input
+              type="number"
+              min={10}
+              max={500000}
+              value={botUsers}
+              onChange={(e) => setBotUsers(Math.max(10, Number(e.target.value) || 1000))}
+              className="w-24 rounded-md bg-rock-950 border border-rock-700 px-2 py-1 text-[11px] text-rock-0 tabular-nums focus:outline-none focus:border-n8n-400"
+              aria-label="Concurrent users for bot check"
+            />
+            <span className="text-[10.5px] text-rock-400">users</span>
+            <button
+              type="button"
+              data-testid="inspector-run-bot-check"
+              onClick={() => handleRunBotCheck()}
+              className="ml-auto px-2.5 py-1 rounded-md bg-n8n-400 hover:bg-n8n-500 text-neutral-900 font-bold text-[11px] inline-flex items-center gap-1 transition"
+            >
+              <Play className="w-3 h-3" />
+              <span>Run Bot Check</span>
+            </button>
+          </div>
+
+          {activeBotReport && (
+            <div className="rounded-lg border border-rock-750 bg-rock-950 p-2.5 space-y-2 text-[11px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-rock-0 capitalize">{activeBotReport.status}</span>
+                {activeBotReport.bot.tier === 'evaluable' && (
+                  <span className="font-mono text-[10px] text-rock-300">
+                    {activeBotReport.utilizationPct}% · {activeBotReport.estLatencyMs}ms
+                  </span>
+                )}
+              </div>
+              <p className="text-rock-300 leading-snug">{activeBotReport.plainSummary}</p>
+              <div className="space-y-1">
+                {activeBotReport.checks.map((ck, i) => (
+                  <div key={i} className="flex items-start gap-1.5 text-[10.5px]">
+                    {ck.status === 'pass' ? (
+                      <CheckCircle2 className="w-3 h-3 text-emerald-500 mt-0.5 shrink-0" />
+                    ) : (
+                      <TriangleAlert
+                        className={`w-3 h-3 mt-0.5 shrink-0 ${
+                          ck.status === 'fail' ? 'text-red-500' : 'text-amber-500'
+                        }`}
+                      />
+                    )}
+                    <span className="text-rock-300">
+                      <strong className="text-rock-100">{ck.label}:</strong> {ck.detail}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="text-[10.5px] text-n8n-300 pt-1 border-t border-rock-800">
+                {activeBotReport.recommendation}
+              </div>
+              {activeBotReport.suggestedPatch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdateObject(obj.id, {
+                      simConfig: {
+                        ...(obj.simConfig ?? {
+                          capacityRps: 900,
+                          replicas: 1,
+                          baseLatencyMs: 16,
+                        }),
+                        ...activeBotReport.suggestedPatch,
+                      },
+                    });
+                    handleRunBotCheck();
+                  }}
+                  className="w-full py-1.5 rounded-md bg-n8n-400/20 hover:bg-n8n-400/30 border border-n8n-600/45 text-n8n-300 font-bold text-[10.5px] inline-flex items-center justify-center gap-1 transition"
+                >
+                  <Wrench className="w-3 h-3" />
+                  <span>Apply Suggested Fix &amp; Re-Check</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
 
         {canDrill && (
           <button

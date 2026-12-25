@@ -50,9 +50,106 @@ a{color:inherit;text-decoration:none}
 #secB{left:calc(71*var(--u));top:calc(50% + 66*var(--u))}
 #secB .h{font-size:calc(38*var(--u));margin-top:calc(22*var(--u))}
 #secB .p{margin-top:calc(20*var(--u))}
-#secC{left:0;right:0;top:calc(50% + 168*var(--u));text-align:center}
+#secC{left:0;right:0;top:calc(50% - 290*var(--u));text-align:center;pointer-events:none;transition:opacity .35s ease}
 #secC .eyebrow{justify-content:center}
-#secC .h{font-size:calc(34*var(--u));margin-top:calc(20*var(--u))}
+#secC .h{font-size:calc(38*var(--u));margin-top:calc(12*var(--u));text-shadow:0 4px 28px rgba(14,9,4,.95)}
+
+/* Slide 3 BOXLESS floating Demo Showcase directly over live WebGL visualization */
+.demoDock{
+  position:relative;
+  width:min(1360px,96vw);
+  margin:calc(22*var(--u)) auto 0;
+  padding:0;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  text-align:left;
+  transform-origin:50% 55%;
+  transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .45s ease;
+}
+.demoDockHead{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.demoBadge{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1b1206;background:linear-gradient(135deg,#f9d98c,#e7bd64);padding:5px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 20px rgba(231,189,100,.28)}
+.demoFreePill{font-size:10.5px;font-weight:600;letter-spacing:.06em;color:var(--hi);border:1px solid rgba(231,189,100,.38);background:rgba(14,9,4,.48);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:4px 11px;border-radius:999px;white-space:nowrap}
+.demoTrackWrap{position:relative;padding:0 52px}
+.demoArr{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid rgba(231,189,100,.48);background:rgba(14,9,4,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--hi);font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:all .25s ease;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.demoArr:hover{border-color:rgba(231,189,100,.95);background:rgba(231,189,100,.24);transform:translateY(-50%) scale(1.08)}
+#demoPrev{left:2px}
+#demoNext{right:2px}
+.demoTrack{
+  display:flex;
+  gap:22px;
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  padding:10px 6px 14px;
+  scrollbar-width:none;
+}
+.demoTrack::-webkit-scrollbar{display:none}
+.demoCard{
+  flex:0 0 min(460px,84vw);
+  scroll-snap-align:center;
+  border-radius:22px;
+  border:1px solid rgba(231,189,100,.32);
+  background:linear-gradient(165deg,rgba(26,18,9,.64) 0%,rgba(12,8,4,.76) 100%);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  padding:20px 22px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  box-shadow:0 24px 64px rgba(0,0,0,.52),0 0 0 1px rgba(255,245,215,.06) inset;
+  transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .3s ease,box-shadow .3s ease;
+}
+.demoCard:hover{
+  transform:translateY(-6px) scale(1.01);
+  border-color:rgba(231,189,100,.78);
+  box-shadow:0 30px 76px rgba(0,0,0,.6),0 0 36px rgba(231,189,100,.12);
+}
+.demoCardTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.demoCardHeadLeft{display:flex;align-items:center;gap:10px;min-width:0}
+.demoIcon{width:38px;height:38px;border-radius:12px;border:1px solid rgba(231,189,100,.34);background:rgba(231,189,100,.12);display:grid;place-items:center;font-size:18px;color:var(--gold);flex:none}
+.demoCard h3{font-family:"Geist",system-ui,sans-serif;font-size:18px;font-weight:600;color:var(--hi);letter-spacing:-.015em;line-height:1.2}
+.demoTag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);padding:4px 9px;border-radius:999px;border:1px solid rgba(231,189,100,.28);background:rgba(231,189,100,.08);white-space:nowrap}
+
+/* Live visual mini-diagram preview inside each demo card */
+.demoPreview{
+  width:100%;
+  height:148px;
+  border-radius:14px;
+  border:1px solid rgba(231,189,100,.2);
+  background:radial-gradient(circle at 50% 45%,rgba(231,189,100,.08),rgba(8,5,2,.76) 78%);
+  overflow:hidden;
+  position:relative;
+}
+.demoPreview svg{width:100%;height:100%;display:block}
+.demoFlowDash{stroke-dasharray:5 4;animation:demoFlow 2.6s linear infinite}
+@keyframes demoFlow{to{stroke-dashoffset:-18}}
+
+.demoCard p{font-size:13px;line-height:1.5;color:rgba(245,244,247,.78);margin:0}
+.demoStats{display:flex;align-items:center;gap:10px;font-size:11px;color:rgba(247,230,196,.78);font-weight:600}
+.demoActions{display:flex;gap:10px;margin-top:2px}
+.demoBtn{flex:1;height:40px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:all .22s ease;border:1px solid transparent}
+.demoBtn.ghost{flex:0 0 112px;background:rgba(255,255,255,.06);border-color:rgba(231,189,100,.32);color:var(--hi)}
+.demoBtn.ghost:hover{background:rgba(231,189,100,.16);border-color:rgba(231,189,100,.7)}
+.demoBtn.solid{background:linear-gradient(135deg,#f9d98c,#e7bd64 60%,#c68f3c);color:#261704;font-weight:700;box-shadow:0 8px 24px rgba(231,189,100,.24)}
+.demoBtn.solid:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.demoDots{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.demoDot{width:8px;height:8px;border-radius:999px;background:rgba(231,189,100,.3);border:0;padding:0;cursor:pointer;transition:all .25s ease}
+.demoDot.on{width:28px;background:var(--gold);box-shadow:0 0 12px rgba(231,189,100,.55)}
+
+/* Pop-up Docs Modal on Hero Page */
+.demoModalBg{position:fixed;inset:0;z-index:60;background:rgba(6,4,2,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:18px}
+.demoModalBg.open{display:flex}
+.demoModal{width:min(760px,96vw);max-height:86vh;overflow-y:auto;border-radius:20px;border:1px solid rgba(231,189,100,.34);background:linear-gradient(165deg,rgba(24,16,8,.96),rgba(12,8,4,.98));box-shadow:0 32px 90px rgba(0,0,0,.68);padding:24px;color:var(--ink)}
+.demoModalTop{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid rgba(231,189,100,.16)}
+.demoModalTop h3{font-size:21px;font-weight:600;margin-top:6px;color:var(--hi)}
+.demoModalTop p{font-size:13px;color:var(--grey);line-height:1.5;margin-top:6px}
+.demoModalClose{width:34px;height:34px;border-radius:50%;border:1px solid rgba(231,189,100,.3);background:rgba(255,255,255,.04);color:var(--hi);font-size:18px;cursor:pointer;flex:none}
+.demoModalGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.demoModalBox{border:1px solid rgba(231,189,100,.16);background:rgba(255,255,255,.025);border-radius:14px;padding:14px}
+.demoModalBox h4{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.demoModalBox ol,.demoModalBox ul{padding-left:18px;font-size:12.5px;color:rgba(245,244,247,.82);line-height:1.55;display:flex;flex-direction:column;gap:6px}
+.demoModalFoot{margin-top:16px;padding-top:14px;border-top:1px solid rgba(231,189,100,.16);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 /* reviews marquee: two transparent rails scrolling opposite ways, edge-faded by mask, paused on hover */
 #revWrap{position:absolute;left:0;right:0;top:calc(50% - 330*var(--u));z-index:8;opacity:0;pointer-events:none;perspective:calc(1400*var(--u))}
@@ -98,8 +195,12 @@ a{color:inherit;text-decoration:none}
   #secB .h{font-size:clamp(24px,6.8vw,36px);margin-top:14px}
   #secB .p{font-size:14px}
   #secB .p br{display:none}
-  #secC{top:auto;bottom:12vh;padding:0 22px}
-  #secC .h{font-size:clamp(23px,6.4vw,34px);margin-top:14px}
+  #secC{top:auto;bottom:4vh;padding:0 6px}
+  #secC .h{font-size:clamp(22px,6vw,32px);margin-top:8px}
+  .demoDock{margin-top:14px}
+  .demoTrackWrap{padding:0 6px}
+  .demoArr{width:34px;height:34px;font-size:18px}
+  .demoModalGrid{grid-template-columns:1fr}
   .eyebrow{font-size:10.5px}
   #revWrap{top:19vh}
   #revWrap::before{content:"";position:absolute;left:0;right:0;top:-80px;height:260px;z-index:-1;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,rgba(14,9,4,.94) 0%,rgba(14,9,4,.6) 42%,rgba(14,9,4,0) 72%)}
@@ -150,8 +251,22 @@ a{color:inherit;text-decoration:none}
   </section>
 
   <section class="blk" id="secC">
-    <div class="eyebrow" data-scr="SYSTEM DESIGN CANVAS"><span>SYSTEM DESIGN CANVAS</span></div>
+    <div class="eyebrow" data-scr="READY-TO-EVALUATE BLUEPRINTS"><span>READY-TO-EVALUATE BLUEPRINTS</span></div>
     <h2 class="h" data-lines="The Future of Architecture|Starts on One Canvas"><span class="ln">The Future of Architecture</span><span class="ln">Starts on One Canvas</span></h2>
+
+    <div class="demoDock" id="demoDock" aria-label="Interactive demo blueprints carousel">
+      <div class="demoDockHead">
+        <span class="demoBadge">6 Live Architecture Demos</span>
+        <span class="demoFreePill">No Login Required · Slide Left ↔ Right</span>
+      </div>
+
+      <div class="demoTrackWrap">
+        <button type="button" class="demoArr" id="demoPrev" aria-label="Slide demos left">‹</button>
+        <div class="demoTrack" id="demoTrack"></div>
+        <button type="button" class="demoArr" id="demoNext" aria-label="Slide demos right">›</button>
+      </div>
+      <div class="demoDots" id="demoDots" role="tablist" aria-label="Demo slides"></div>
+    </div>
   </section>
 
   <div id="revWrap">
@@ -178,11 +293,41 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <nav class="nav" id="nav">
-  <div class="links hide"><a href="#about">ABOUT</a><a href="#canvas">CANVAS</a><a href="#reviews">REVIEWS</a><a href="studio.html">STUDIO</a></div>
+  <div class="links hide"><a href="#about">ABOUT</a><a href="#canvas">DEMOS</a><a href="#reviews">REVIEWS</a><a href="studio.html">STUDIO</a></div>
   <a class="navlogin hide" href="auth.html?mode=login">LOG IN</a>
   <a class="navsign hide" href="auth.html?mode=signup">SIGN UP</a>
   <a class="navcta hide" href="studio.html">LAUNCH STUDIO</a>
 </nav>
+
+<div class="demoModalBg" id="demoModalBg" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+  <div class="demoModal">
+    <div class="demoModalTop">
+      <div>
+        <span class="demoBadge" id="demoModalBadge">Blueprint</span>
+        <h3 id="demoModalTitle">Workflow Documentation</h3>
+        <p id="demoModalSummary"></p>
+      </div>
+      <button type="button" class="demoModalClose" id="demoModalClose" aria-label="Close docs">×</button>
+    </div>
+    <div class="demoModalGrid">
+      <div class="demoModalBox">
+        <h4>Workflow Steps</h4>
+        <ol id="demoModalSteps"></ol>
+      </div>
+      <div class="demoModalBox">
+        <h4>Reliability &amp; Evaluation</h4>
+        <ul id="demoModalRel"></ul>
+      </div>
+    </div>
+    <div class="demoModalFoot">
+      <span id="demoModalStats" style="font-size:11.5px;color:var(--grey)"></span>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="demoBtn ghost" id="demoModalCloseBtn" style="padding:0 18px">Close</button>
+        <a class="demoBtn solid" id="demoModalLaunch" href="studio.html" style="padding:0 20px">Open in Studio →</a>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 (()=>{
@@ -687,8 +832,17 @@ function domState(tau,now){
   bP.style.opacity=bOn?clamp((now-bH._t0)/350):0;
   if(tau>=14.0&&!cOn){cOn=true;cE.play(now);cH.play(now);}
   if(tau<13.9&&cOn){cOn=false;cE.reset();cH.reset();}
+  const cAlpha=cOn?1-seg(tau,16.2,16.45):0;
   secC.style.transform=`translate3d(0,${-cUp(tau)*vh*0.6}px,0)`;
-  secC.style.opacity=cOn?1-seg(tau,16.2,16.45):0;
+  secC.style.opacity=cAlpha;
+  secC.style.pointerEvents=cAlpha>0.35?'auto':'none';
+  const dockEl=document.getElementById('demoDock');
+  if(dockEl){
+    const pop=cOn?clamp((tau-14.0)/0.55):0;
+    const ePop=eo(pop);
+    dockEl.style.transform=`translate3d(0,${lerp(36,0,ePop)}px,0) scale(${lerp(0.92,1,ePop)})`;
+    dockEl.style.opacity=ePop;
+  }
   revWrap.style.opacity=dIn(tau);
   revWrap.style.pointerEvents=dIn(tau)>0.6?'auto':'none';
   if(tau>=19.0&&!rOn){rOn=true;rE.play(now);rH.play(now);}
@@ -756,6 +910,212 @@ if(RM) finishIntro();
 document.fonts.ready.then(()=>requestAnimationFrame(frame));
 setTimeout(()=>{ if(t0===null) requestAnimationFrame(frame); },1500);
 window.__tau=s=>storyToTau(s); window.__K=()=>K; window.__MAP=[MAP_S,MAP_T];
+
+/* ---------- Slide 3 Demo Blueprints Carousel & Pop-Up Docs Modal ---------- */
+const HERO_DEMOS = [
+  {
+    id:'demo-ecommerce', icon:'🛒', tag:'Commerce', title:'E-commerce Marketplace',
+    desc:'Catalog, Redis cart cache, atomic inventory reservation, idempotent checkout & outbox CDC.',
+    nodes:11, links:12,
+    flow:[
+      ['API GW',18,46,'#e7bd64'],['Catalog',122,18,'#2dd4bf'],['Cart Cache',122,74,'#2dd4bf'],
+      ['Checkout',228,46,'#e7bd64'],['Order DB',328,22,'#fbbf24'],['Kafka Bus',328,74,'#a3e635']
+    ],
+    edges:[[0,1],[0,2],[0,3],[1,2],[3,4],[4,5]],
+    steps:[
+      'Buyer browses via API Gateway → Catalog & Redis Cart cache.',
+      'Checkout validates identity, reserves SKU atomically & authorizes PSP payment.',
+      'Order + Outbox commit in PostgreSQL; CDC streams events to Kafka.',
+      'Fulfillment & Notification workers handle shipping and alerts async.'
+    ],
+    rel:[
+      'Conditional stock holds prevent overselling during flash sales.',
+      'Idempotency keys prevent double-charging on mobile retries.',
+      'Circuit breaker isolates external payment gateway slowdowns.'
+    ]
+  },
+  {
+    id:'demo-food-delivery', icon:'🍔', tag:'Hyperlocal', title:'Food Delivery Platform',
+    desc:'Geo-aware restaurant discovery, live courier GPS cache, order state machine & dispatch.',
+    nodes:11, links:12,
+    flow:[
+      ['API GW',18,46,'#e7bd64'],['Discovery',122,18,'#38bdf8'],['Geo Redis',122,74,'#2dd4bf'],
+      ['Order Svc',228,46,'#e7bd64'],['Dispatch',328,22,'#a78bfa'],['Live Push',328,74,'#4ade80']
+    ],
+    edges:[[0,1],[0,2],[1,2],[0,3],[3,4],[2,4],[4,5]],
+    steps:[
+      'Customer searches nearby restaurants filtered by delivery polygons.',
+      'Order State Machine coordinates payment auth & merchant POS sync.',
+      'Dispatch Coordinator matches fresh courier locations from Redis.',
+      'Outbox CDC streams live ETA updates & SLA metrics.'
+    ],
+    rel:[
+      'Location pings stay in Redis instead of hammering the SQL DB.',
+      'CAS assignment stops two couriers from claiming one order.',
+      'Retry/DLQ queues protect merchant webhook delivery.'
+    ]
+  },
+  {
+    id:'demo-ride-booking', icon:'🚗', tag:'Real-Time Geo', title:'Ride Booking Platform',
+    desc:'Sub-second driver matching, surge pricing cache, trip state transitions & live tracking.',
+    nodes:11, links:11,
+    flow:[
+      ['Edge WAF',18,46,'#f87171'],['Trip API',122,46,'#e7bd64'],['Geo Index',228,18,'#2dd4bf'],
+      ['Lock Svc',228,74,'#a78bfa'],['Driver App',328,22,'#4ade80'],['Settlement',328,74,'#fbbf24']
+    ],
+    edges:[[0,1],[1,2],[1,3],[2,4],[3,4],[3,5]],
+    steps:[
+      'Rider requests pickup; Gateway routes to Fare & ETA service.',
+      'Geo index queries nearest available drivers in real time.',
+      'Dispatch lock assigns driver atomically and opens live updates.',
+      'Completed trip emits settlement & receipt events via Kafka.'
+    ],
+    rel:[
+      'High-frequency driver GPS stays decoupled from trip ledger.',
+      'Distributed lock eliminates double-assignment races.',
+      'WAF + Rate limiter absorb bursty peak-hour demand.'
+    ]
+  },
+  {
+    id:'demo-booking', icon:'🎟️', tag:'High Contention', title:'Booking & Reservation',
+    desc:'Hold-confirm seat inventory, TTL expiry locks, idempotent booking & async confirmations.',
+    nodes:11, links:11,
+    flow:[
+      ['API GW',18,46,'#e7bd64'],['Search',122,18,'#38bdf8'],['Seat Hold',122,74,'#a78bfa'],
+      ['Pay Rail',228,74,'#f87171'],['ACID DB',228,22,'#fbbf24'],['Ticket Mail',328,46,'#4ade80']
+    ],
+    edges:[[0,1],[0,2],[2,3],[2,4],[3,4],[4,5]],
+    steps:[
+      'User searches slots/seats from cached read-optimized index.',
+      'Seat Hold locks inventory briefly with automatic TTL expiry.',
+      'Confirmed payment commits reservation atomically in SQL.',
+      'Scheduler releases abandoned holds; workers send tickets.'
+    ],
+    rel:[
+      'Two-phase hold → confirm prevents double-booked seats.',
+      'Cache protects read spikes when ticket sales open.',
+      'Async ticket PDF/email delivery keeps checkout snappy.'
+    ]
+  },
+  {
+    id:'demo-streaming', icon:'🎬', tag:'Media & CDN', title:'Video Streaming Platform',
+    desc:'Playback auth, DRM/CDN edge steering, adaptive bitrate segments & async encoding.',
+    nodes:11, links:11,
+    flow:[
+      ['Member',18,46,'#e7bd64'],['Play Auth',122,46,'#a78bfa'],['CDN Edge',228,18,'#38bdf8'],
+      ['Encoder',228,74,'#4ade80'],['S3 Store',328,46,'#fbbf24'],['QoE Bus',328,10,'#a3e635']
+    ],
+    edges:[[0,1],[1,2],[1,3],[3,4],[2,5],[4,2]],
+    steps:[
+      'Member hits Play; Playback API verifies entitlement & region.',
+      'Steering selects a healthy nearby CDN edge & returns signed URL.',
+      'Adaptive segments stream straight from edge cache (low rebuffer).',
+      'QoE telemetry flows async to analytics & health dashboards.'
+    ],
+    rel:[
+      'Recommendations & analytics are isolated from playback start.',
+      'Short-lived signed URLs protect content access.',
+      'Async multi-codec encoding retries failures cleanly.'
+    ]
+  },
+  {
+    id:'agentic-rag', icon:'🤖', tag:'Evaluated RAG + Agent', title:'Agentic RAG & Tool Calling',
+    desc:'Chunking (1000/150), bge-small embeddings, Chroma (fetch_k=10), MiniLM rerank & safety gates.',
+    nodes:12, links:12,
+    flow:[
+      ['Docs/VTT',14,18,'#fbbf24'],['Chunk 1K',112,18,'#a78bfa'],['Chroma DB',212,18,'#38bdf8'],
+      ['Agent',14,74,'#e7bd64'],['Retriever',112,74,'#38bdf8'],['Reranker',212,74,'#c084fc'],
+      ['LLM + Gate',318,46,'#4ade80']
+    ],
+    edges:[[0,1],[1,2],[2,4],[3,4],[4,5],[5,6]],
+    steps:[
+      'Offline: Docs/VTT → Chunker (1000/150) → bge-small 384-d → Chroma.',
+      'Online: API Gateway → Semantic Cache → Agent Router (max_steps=4).',
+      'Agent calls Retriever Tool (fetch_k=10) & external SQL/API Tool.',
+      'Cross-Encoder Reranker keeps top_k=5 → Grounded LLM → Safety Gate.'
+    ],
+    rel:[
+      'Hard safety gates (tol=0.02) block Scope, PII/Leakage & Toxicity.',
+      'Quality guardrails (tol=0.05) monitor Faithfulness & Relevancy.',
+      'Evaluate every RAG/Agent node manually via Run Bot Check.'
+    ]
+  }
+];
+
+function renderMiniDiagram(d){
+  const W=84, H=30;
+  const lines=(d.edges||[]).map(([a,b])=>{
+    const na=d.flow[a], nb=d.flow[b];
+    if(!na||!nb) return '';
+    const x1=na[1]+W, y1=na[2]+H/2, x2=nb[1], y2=nb[2]+H/2;
+    const mx=(x1+x2)/2;
+    return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="rgba(231,189,100,.62)" stroke-width="1.6" class="demoFlowDash"/>`;
+  }).join('');
+  const boxes=(d.flow||[]).map(([lbl,x,y,col])=>`
+    <g>
+      <rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" fill="rgba(18,12,6,.94)" stroke="${col}" stroke-width="1.4"/>
+      <circle cx="${x+11}" cy="${y+H/2}" r="3.2" fill="${col}"/>
+      <text x="${x+19}" y="${y+18.5}" font-size="9.5" font-weight="600" font-family="Geist,system-ui,sans-serif" fill="#f7e6c4">${lbl}</text>
+    </g>
+  `).join('');
+  return `<div class="demoPreview" aria-hidden="true"><svg viewBox="0 0 416 118" preserveAspectRatio="xMidYMid meet">${lines}${boxes}</svg></div>`;
+}
+
+(function initDemoCarousel(){
+  const track=document.getElementById('demoTrack');
+  const dotsWrap=document.getElementById('demoDots');
+  if(!track||!dotsWrap) return;
+
+  track.innerHTML=HERO_DEMOS.map((d,i)=>`
+    <article class="demoCard">
+      <div class="demoCardTop">
+        <div class="demoCardHeadLeft">
+          <span class="demoIcon" aria-hidden="true">${d.icon}</span>
+          <h3>${d.title}</h3>
+        </div>
+        <span class="demoTag">${d.tag}</span>
+      </div>
+      ${renderMiniDiagram(d)}
+      <p>${d.desc}</p>
+      <div class="demoStats"><span>${d.nodes} nodes</span><span>·</span><span>${d.links} links</span><span>·</span><span>No Login · Manual Eval</span></div>
+      <div class="demoActions">
+        <button type="button" class="demoBtn ghost" data-doc="${i}">Docs</button>
+        <a class="demoBtn solid" href="studio.html?demo=${encodeURIComponent(d.id)}">Open Live Demo →</a>
+      </div>
+    </article>
+  `).join('');
+
+  dotsWrap.innerHTML=HERO_DEMOS.map((d,i)=>`<button type="button" class="demoDot${i===0?' on':''}" aria-label="Go to ${d.title}" data-go="${i}"></button>`).join('');
+  const dots=[...dotsWrap.querySelectorAll('.demoDot')];
+  const setDot=(idx)=>dots.forEach((b,i)=>b.classList.toggle('on',i===idx));
+
+  const cardStep=()=>{const c=track.querySelector('.demoCard'); return c?c.offsetWidth+22:482;};
+  document.getElementById('demoPrev')?.addEventListener('click',()=>track.scrollBy({left:-cardStep(),behavior:'smooth'}));
+  document.getElementById('demoNext')?.addEventListener('click',()=>track.scrollBy({left:cardStep(),behavior:'smooth'}));
+  dots.forEach(b=>b.addEventListener('click',()=>track.scrollTo({left:Number(b.dataset.go)*cardStep(),behavior:'smooth'})));
+  track.addEventListener('scroll',()=>{const idx=Math.max(0,Math.min(HERO_DEMOS.length-1,Math.round(track.scrollLeft/cardStep()))); setDot(idx);},{passive:true});
+
+  // Pop-up documentation modal
+  const bg=document.getElementById('demoModalBg');
+  const closeModal=()=>bg?.classList.remove('open');
+  document.getElementById('demoModalClose')?.addEventListener('click',closeModal);
+  document.getElementById('demoModalCloseBtn')?.addEventListener('click',closeModal);
+  bg?.addEventListener('click',e=>{if(e.target===bg) closeModal();});
+  addEventListener('keydown',e=>{if(e.key==='Escape') closeModal();});
+
+  track.querySelectorAll('[data-doc]').forEach(btn=>btn.addEventListener('click',()=>{
+    const d=HERO_DEMOS[Number(btn.dataset.doc)];
+    if(!d||!bg) return;
+    document.getElementById('demoModalBadge').textContent=d.tag;
+    document.getElementById('demoModalTitle').textContent=d.title;
+    document.getElementById('demoModalSummary').textContent=d.desc;
+    document.getElementById('demoModalSteps').innerHTML=d.steps.map(s=>`<li>${s}</li>`).join('');
+    document.getElementById('demoModalRel').innerHTML=d.rel.map(s=>`<li>${s}</li>`).join('');
+    document.getElementById('demoModalStats').textContent=`${d.nodes} nodes · ${d.links} links · Manual bot & full-workflow evaluation`;
+    document.getElementById('demoModalLaunch').setAttribute('href',`studio.html?demo=${encodeURIComponent(d.id)}`);
+    bg.classList.add('open');
+  }));
+})();
 })();
 </script>
 </body>

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TOOL_DOCS, type ToolDoc } from '../../data/toolDocs';
 import { Modal } from '../../sushi/atoms/Modal';
-import { DocsEdgeTab } from './DocsEdgeTab';
 import { DocsHeader } from './DocsHeader';
 import { ToolDocDetail } from './ToolDocDetail';
 import { ToolDocsBrowser } from './ToolDocsBrowser';
@@ -10,11 +9,11 @@ import { countDocGroups } from './docsFilters';
 interface ToolDocsDrawerProps {
   open: boolean;
   initialSlug?: string | null;
-  onOpen: () => void;
+  onOpen?: () => void;
   onClose: () => void;
 }
 
-export function ToolDocsDrawer({ open, initialSlug, onOpen, onClose }: ToolDocsDrawerProps) {
+export function ToolDocsDrawer({ open, initialSlug, onClose }: ToolDocsDrawerProps) {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [browseAll, setBrowseAll] = useState(true);
 
@@ -41,7 +40,7 @@ export function ToolDocsDrawer({ open, initialSlug, onOpen, onClose }: ToolDocsD
   const activeDoc: ToolDoc =
     TOOL_DOCS.find((d) => d.slug === selectedSlug) ?? TOOL_DOCS[0];
 
-  if (!open) return <DocsEdgeTab onOpen={onOpen} />;
+  if (!open) return null;
 
   return (
     <Modal

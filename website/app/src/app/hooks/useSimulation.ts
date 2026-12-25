@@ -16,6 +16,7 @@ export interface SimulationState {
   simProfile: SimRequestProfile;
   setSimProfile: Dispatch<SetStateAction<SimRequestProfile>>;
   simResult: SimulationResult | null;
+  setSimResult: Dispatch<SetStateAction<SimulationResult | null>>;
   runSimulation: (
     nextScenario?: SimScenarioId,
     nextUsers?: number,
@@ -58,6 +59,7 @@ export function useSimulation(
     simProfile,
     setSimProfile,
     simResult,
+    setSimResult,
     runSimulation,
   };
 }

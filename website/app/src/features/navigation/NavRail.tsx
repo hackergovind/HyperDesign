@@ -1,4 +1,4 @@
-import { Boxes, HelpCircle, Layers, Search, Shuffle, Terminal } from 'lucide-react';
+import { BookOpen, Boxes, HelpCircle, Layers, Search, Shuffle, Terminal } from 'lucide-react';
 import { LogoMark } from '../../sushi/atoms/LogoMark';
 import type { NavMenu } from './navTypes';
 
@@ -7,10 +7,12 @@ interface NavRailProps {
   libraryOpen: boolean;
   flowsActive: boolean;
   diagramsPopupOpen: boolean;
+  docsOpen?: boolean;
   onToggleMenu: (m: NavMenu) => void;
   onToggleLibrary?: () => void;
   onOpenSearchModal: () => void;
   onOpenDiagramsPopup: () => void;
+  onOpenDocs?: () => void;
   onOpenMcp: () => void;
   onOpenShortcuts: () => void;
   onLoadSample: () => void;
@@ -21,10 +23,12 @@ export function NavRail({
   libraryOpen,
   flowsActive,
   diagramsPopupOpen,
+  docsOpen = false,
   onToggleMenu,
   onToggleLibrary,
   onOpenSearchModal,
   onOpenDiagramsPopup,
+  onOpenDocs,
   onOpenMcp,
   onOpenShortcuts,
   onLoadSample,
@@ -100,6 +104,22 @@ export function NavRail({
       </div>
 
       <div className="flex flex-col items-center gap-2 w-full px-2">
+        {onOpenDocs && (
+          <button
+            type="button"
+            data-testid="docs-rail-button"
+            onClick={onOpenDocs}
+            className={`h-9 w-9 rounded-lg flex items-center justify-center transition ${
+              docsOpen
+                ? 'bg-n8n-400/20 text-n8n-300'
+                : 'text-rock-400 hover:bg-rock-800 hover:text-rock-0'
+            }`}
+            title="Tool Documentation (280+ Tools)"
+          >
+            <BookOpen className="w-[17px] h-[17px]" />
+          </button>
+        )}
+
         <button
           type="button"
           onClick={onOpenMcp}

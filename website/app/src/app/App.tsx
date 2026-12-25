@@ -1,7 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { GeneratedArchitecture } from '../ai/aiArchitect';
+import { DEMO_WORKFLOWS, type DemoWorkflow } from '../data/demoWorkflows';
 import { validateDiagramGraph } from '../data/svgRegistry';
+import { getSession } from '../lib/account';
 import { EMPTY_FILTERS } from '../lib/filters';
-import type { ActiveFilters, ModelObject } from '../types';
+import type { ActiveFilters, Diagram, ModelObject } from '../types';
 import { useLandscapeStore } from './hooks/useLandscapeStore';
 import { useTheme } from './hooks/useTheme';
 import { useNavigation } from './hooks/useNavigation';
@@ -26,6 +29,9 @@ import { ShareModal } from '../features/modals/ShareModal';
 import { ExportModal } from '../features/modals/ExportModal';
 import { ShortcutsModal } from '../features/modals/ShortcutsModal';
 import { McpModal } from '../features/modals/McpModal';
+import { AiArchitectModal } from '../components/AiArchitectModal';
+import { AiChatDrawer } from '../components/AiChatDrawer';
+import { DemoWorkflowsModal } from '../components/DemoWorkflowsModal';
 
 export function App() {
   const store = useLandscapeStore();
@@ -36,7 +42,9 @@ export function App() {
   const [activeFlowId, setActiveFlowId] = useState<string | null>(null);
   const [activeFlowStepIndex, setActiveFlowStepIndex] = useState<number | null>(null);
   const [commentMode, setCommentMode] = useState(false);
+  const [aiGeneratedArch, setAiGeneratedArch] = useState<GeneratedArchitecture | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const chatScopeId = getSession()?.email?.toLowerCase() ?? 'guest';
 
   const navigation = useNavigation(landscape.diagrams[0].id);
   const viewport = useViewport();
@@ -79,9 +87,106 @@ export function App() {
     landscape.connections.find((c) => c.id === selection.selectedConnectionId) ?? null;
 
   const toggleLibrary = () => {
-    if (!overlays.libraryOpen) selection.clearSelection();
+    if (!overlays.libraryOpen) {
+      selection.clearSelection();
+      overlays.setAiChatOpen(false);
+    }
     overlays.setLibraryOpen(!overlays.libraryOpen);
   };
+
+  const handleOpenGeneratedArchitecture = (arch: GeneratedArchitecture) => {
+    const allGeneratedDiagrams = [arch.diagram, ...(arch.subDiagrams ?? [])];
+    store.commit(
+      (s) => ({
+        ...s,
+        objects: [...s.objects, ...arch.objects],
+        connections: [...s.connections, ...arch.connections],
+        diagrams: [...s.diagrams, ...allGeneratedDiagrams],
+      }),
+      { action: 'generated AI workflow', target: arch.title }
+    );
+    actions.navigateTo(arch.diagram.id);
+    // Keep evaluation 100% manual — never auto-run simulation on open
+    selection.clearSelection();
+    setActiveFlowId(null);
+    setActiveFlowStepIndex(null);
+    simulation.setSimResult(null);
+    overlays.setSimLabOpen(false);
+    overlays.setLibraryOpen(false);
+    overlays.setAiModalOpen(false);
+    setAiGeneratedArch(arch);
+    viewport.setZoom(0.78);
+    viewport.setPan({ x: 20, y: 60 });
+  };
+
+  const handleOpenDemoWorkflow = (wf: DemoWorkflow) => {
+    store.commit(
+      (s) => {
+        const existing = s.diagrams.some((d) => d.id === wf.diagram.id);
+        if (existing) return s;
+        return {
+          ...s,
+          objects: [...s.objects, ...wf.objects],
+          connections: [...s.connections, ...wf.connections],
+          diagrams: [...s.diagrams, wf.diagram],
+        };
+      },
+      { action: 'opened demo blueprint', target: wf.title }
+    );
+    actions.navigateTo(wf.diagram.id);
+    selection.clearSelection();
+    setActiveFlowId(null);
+    setActiveFlowStepIndex(null);
+    simulation.setSimResult(null);
+    overlays.setSimLabOpen(false);
+    overlays.setLibraryOpen(false);
+    overlays.setDemosModalOpen(false);
+    setAiGeneratedArch(null);
+    viewport.setZoom(0.76);
+    viewport.setPan({ x: 20, y: 60 });
+  };
+
+  // Support launching a specific demo straight from the Hero page (?demo=<id>) — no login required
+  const [isGuestDemo, setIsGuestDemo] = useState(false);
+  const demoLoadedRef = useRef(false);
+  useEffect(() => {
+    if (demoLoadedRef.current) return;
+    try {
+      const demoId = new URLSearchParams(window.location.search).get('demo');
+      if (!demoId) return;
+      const wf = DEMO_WORKFLOWS.find((w) => w.id === demoId);
+      if (!wf) return;
+      demoLoadedRef.current = true;
+      if (!getSession()) {
+        setIsGuestDemo(true);
+        store.setLandscape({
+          name: wf.title,
+          version: 'demo',
+          objects: wf.objects,
+          connections: wf.connections,
+          diagrams: [wf.diagram],
+          drafts: [],
+          adrs: [],
+          teams: [],
+          history: [],
+          activeDraftId: null,
+        });
+        actions.navigateTo(wf.diagram.id);
+        selection.clearSelection();
+        setActiveFlowId(null);
+        setActiveFlowStepIndex(null);
+        simulation.setSimResult(null);
+        overlays.setSimLabOpen(false);
+        overlays.setLibraryOpen(false);
+        viewport.setZoom(0.76);
+        viewport.setPan({ x: 20, y: 60 });
+      } else {
+        handleOpenDemoWorkflow(wf);
+      }
+    } catch {
+      // ignore invalid URL
+    }
+  }, []);
 
   useKeyboardShortcuts({
     onToggleSearch: () => overlays.setSearchModalOpen((v) => !v),
@@ -115,8 +220,14 @@ export function App() {
           commentMode={commentMode}
           onPanChange={viewport.setPan}
           onWheelZoom={viewport.onWheelZoom}
-          onSelectObject={selection.selectObject}
-          onSelectConnection={selection.selectConnection}
+          onSelectObject={(id) => {
+            if (id) overlays.setAiChatOpen(false);
+            selection.selectObject(id);
+          }}
+          onSelectConnection={(id) => {
+            if (id) overlays.setAiChatOpen(false);
+            selection.selectConnection(id);
+          }}
           onMovePlacement={actions.movePlacement}
           onResizePlacement={actions.resizePlacement}
           onDoubleClickCanvas={(x, y, kind) => actions.addObjectToDiagram(x, y, kind)}
@@ -135,6 +246,67 @@ export function App() {
           invalidEdgeIds={graphValidation.invalidEdgeIds}
           simResult={simulation.simResult}
         />
+
+        {/* Guest Demo Return Banner (no login required) */}
+        {isGuestDemo && !activeDiagram.parentObjectId && (
+          <div className="fixed left-[68px] top-[66px] z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-rock-925/95 border border-n8n-600/40 dark:border-n8n-400/40 shadow-md text-[11px]">
+            <a
+              href="/"
+              className="font-bold text-n8n-300 hover:underline transition"
+            >
+              ← Hero Demos
+            </a>
+            <span className="text-rock-500">·</span>
+            <span className="text-rock-300 font-medium">Live Demo Preview (No Login)</span>
+            <a
+              href="/auth.html?mode=signup"
+              className="ml-1 px-2 py-0.5 rounded-full bg-n8n-400 text-neutral-900 font-extrabold text-[10px] hover:bg-n8n-500 transition"
+            >
+              Sign up to Save
+            </a>
+          </div>
+        )}
+
+        {/* L1 → L2 → L3 Hierarchy Breadcrumb Bar */}
+        {(() => {
+          if (!activeDiagram.parentObjectId) return null;
+          const chain: Diagram[] = [activeDiagram];
+          let cur = activeDiagram;
+          let guard = 0;
+          while (cur.parentObjectId && guard < 5) {
+            guard++;
+            const parentDiag = landscape.diagrams.find((d) =>
+              d.placements.some((p) => p.objectId === cur.parentObjectId)
+            );
+            if (!parentDiag) break;
+            chain.unshift(parentDiag);
+            cur = parentDiag;
+          }
+          return (
+            <div
+              data-testid="layer-breadcrumb-bar"
+              className="fixed left-[68px] top-[66px] z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rock-925/95 border border-rock-750 shadow-md text-[11px] max-w-[calc(100vw-160px)] overflow-x-auto"
+            >
+              {chain.map((d, idx) => (
+                <div key={d.id} className="flex items-center gap-1.5 shrink-0">
+                  {idx > 0 && <span className="text-rock-500">/</span>}
+                  <button
+                    type="button"
+                    onClick={() => actions.navigateTo(d.id)}
+                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-semibold transition ${
+                      idx === chain.length - 1
+                        ? 'bg-n8n-400 text-neutral-900'
+                        : 'text-rock-200 hover:bg-rock-800 hover:text-rock-0'
+                    }`}
+                  >
+                    <span className="text-[9.5px] font-bold opacity-80">L{d.level}</span>
+                    <span className="max-w-[180px] truncate">{d.name}</span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
 
         <FloatingNav
           diagrams={landscape.diagrams}
@@ -159,6 +331,11 @@ export function App() {
           onToggleDarkMode={theme.toggleDarkMode}
           onOpenDiagramsPopup={() => overlays.setDiagramsPopupOpen(true)}
           diagramsPopupOpen={overlays.diagramsPopupOpen}
+          docsOpen={overlays.docsOpen}
+          onOpenDocs={() => {
+            overlays.setAiChatOpen(false);
+            overlays.openDocs(selectedObject?.svgSlug ?? null);
+          }}
           onBack={navigation.goBack}
           onForward={navigation.goForward}
           onUndo={store.undo}
@@ -178,6 +355,27 @@ export function App() {
           onOpenShortcuts={() => overlays.setShortcutsModalOpen(true)}
           onOpenMcp={() => overlays.setMcpModalOpen(true)}
           onLoadSample={actions.loadSample}
+          onOpenDemos={() => overlays.setDemosModalOpen(true)}
+          onOpenAiHead={() => overlays.setAiModalOpen(true)}
+          hasAiGuide={Boolean(
+            aiGeneratedArch &&
+              (activeDiagram.id === aiGeneratedArch.diagram.id ||
+                aiGeneratedArch.subDiagrams?.some((d) => d.id === activeDiagram.id))
+          )}
+          aiChatOpen={overlays.aiChatOpen}
+          onToggleAiChat={() => {
+            overlays.setAiChatOpen((prev) => {
+              const next = !prev;
+              if (next) {
+                selection.clearSelection();
+                overlays.setLibraryOpen(false);
+                overlays.setDocsOpen(false);
+                overlays.setNoteOpen(false);
+                overlays.setSimLabOpen(false);
+              }
+              return next;
+            });
+          }}
         />
 
         <BottomToolbar
@@ -234,8 +432,21 @@ export function App() {
         <ToolDocsDrawer
           open={overlays.docsOpen}
           initialSlug={overlays.docsInitialSlug}
-          onOpen={() => overlays.openDocs(selectedObject?.svgSlug ?? null)}
+          onOpen={() => {
+            overlays.setAiChatOpen(false);
+            overlays.openDocs(selectedObject?.svgSlug ?? null);
+          }}
           onClose={() => overlays.setDocsOpen(false)}
+        />
+
+        <AiChatDrawer
+          open={overlays.aiChatOpen}
+          scopeId={chatScopeId}
+          activeDiagram={activeDiagram}
+          allObjects={landscape.objects}
+          allConnections={landscape.connections}
+          simResult={simulation.simResult}
+          onClose={() => overlays.setAiChatOpen(false)}
         />
 
         <WhiteboardNoteDrawer
@@ -243,6 +454,7 @@ export function App() {
           onOpen={() => {
             overlays.setLibraryOpen(false);
             overlays.setSimLabOpen(false);
+            overlays.setAiChatOpen(false);
             selection.clearSelection();
             overlays.setNoteOpen(true);
           }}
@@ -254,6 +466,8 @@ export function App() {
           scenarioId={simulation.simScenario}
           totalUsers={simulation.simUsers}
           requestProfile={simulation.simProfile}
+          allObjects={landscape.objects}
+          validationErrors={graphValidation.errors}
           result={simulation.simResult}
           onClose={() => overlays.setSimLabOpen(false)}
           onScenarioChange={simulation.setSimScenario}
@@ -262,6 +476,7 @@ export function App() {
           onRunTest={(sc, users, prof) => simulation.runSimulation(sc, users, undefined, prof)}
           onLoadProdTemplate={actions.loadProdTemplate}
           onSelectNode={(id) => selection.selectObject(id)}
+          onSelectEdge={(edgeId) => selection.selectConnection(edgeId)}
           onApplyFix={actions.applyAuditFix}
         />
       </div>
@@ -327,6 +542,19 @@ export function App() {
       />
 
       <McpModal open={overlays.mcpModalOpen} onClose={() => overlays.setMcpModalOpen(false)} />
+
+      <AiArchitectModal
+        open={overlays.aiModalOpen}
+        activeArchitecture={aiGeneratedArch}
+        onClose={() => overlays.setAiModalOpen(false)}
+        onOpenGenerated={handleOpenGeneratedArchitecture}
+      />
+
+      <DemoWorkflowsModal
+        open={overlays.demosModalOpen}
+        onClose={() => overlays.setDemosModalOpen(false)}
+        onOpenDemo={handleOpenDemoWorkflow}
+      />
     </div>
   );
 }

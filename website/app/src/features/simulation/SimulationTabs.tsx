@@ -1,4 +1,4 @@
-export type LabTab = 'overview' | 'trace' | 'audit';
+export type LabTab = 'easy' | 'overview' | 'trace' | 'audit';
 
 interface SimulationTabsProps {
   tab: LabTab;
@@ -18,6 +18,7 @@ export function SimulationTabs({
   onTabChange,
 }: SimulationTabsProps) {
   const tabs: { id: LabTab; label: string }[] = [
+    { id: 'easy', label: 'Easy Report' },
     { id: 'overview', label: `Scorecard & Bottlenecks (${nodeCount})` },
     { id: 'trace', label: `Live Flow Trace (${traceCount})` },
     { id: 'audit', label: `SPOF & Audit (${auditCount})` },

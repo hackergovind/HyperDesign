@@ -35,6 +35,8 @@ export interface FloatingNavProps {
   onToggleDarkMode?: () => void;
   onOpenDiagramsPopup: () => void;
   diagramsPopupOpen?: boolean;
+  docsOpen?: boolean;
+  onOpenDocs?: () => void;
   onBack: () => void;
   onForward: () => void;
   onUndo: () => void;
@@ -54,6 +56,11 @@ export interface FloatingNavProps {
   onOpenShortcuts: () => void;
   onOpenMcp: () => void;
   onLoadSample: () => void;
+  onOpenDemos?: () => void;
+  onOpenAiHead?: () => void;
+  hasAiGuide?: boolean;
+  onToggleAiChat?: () => void;
+  aiChatOpen?: boolean;
 }
 
 export function FloatingNav({
@@ -76,6 +83,8 @@ export function FloatingNav({
   onToggleDarkMode,
   onOpenDiagramsPopup,
   diagramsPopupOpen = false,
+  docsOpen = false,
+  onOpenDocs,
   onBack,
   onForward,
   onUndo,
@@ -95,6 +104,11 @@ export function FloatingNav({
   onOpenShortcuts,
   onOpenMcp,
   onLoadSample,
+  onOpenDemos,
+  onOpenAiHead,
+  hasAiGuide = false,
+  onToggleAiChat,
+  aiChatOpen = false,
 }: FloatingNavProps) {
   const [openMenu, setOpenMenu] = useState<NavMenu>(null);
   const toggle = (m: NavMenu) => setOpenMenu((cur) => (cur === m ? null : m));
@@ -116,10 +130,12 @@ export function FloatingNav({
         libraryOpen={libraryOpen}
         flowsActive={Boolean(activeFlow)}
         diagramsPopupOpen={diagramsPopupOpen}
+        docsOpen={docsOpen}
         onToggleMenu={toggle}
         onToggleLibrary={onToggleLibrary}
         onOpenSearchModal={onOpenSearchModal}
         onOpenDiagramsPopup={onOpenDiagramsPopup}
+        onOpenDocs={onOpenDocs}
         onOpenMcp={onOpenMcp}
         onOpenShortcuts={onOpenShortcuts}
         onLoadSample={onLoadSample}
@@ -209,7 +225,12 @@ export function FloatingNav({
         <HeaderActions
           darkMode={darkMode}
           commentCount={activeDiagram.comments.length}
+          hasAiGuide={hasAiGuide}
+          aiChatOpen={aiChatOpen}
           onToggleDarkMode={onToggleDarkMode}
+          onOpenDemos={onOpenDemos}
+          onOpenAiHead={onOpenAiHead}
+          onToggleAiChat={onToggleAiChat}
           onOpenShare={onOpenShare}
           onOpenExport={onOpenExport}
         />

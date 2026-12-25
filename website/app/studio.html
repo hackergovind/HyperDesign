@@ -6,6 +6,10 @@
     <title>SystemDesignSimulation — Architecture & Stress-Test Studio</title>
     <script>
       (function () {
+        // Public demo blueprints (?demo=...) open directly with zero login/signup required
+        try {
+          if (new URLSearchParams(location.search).has('demo')) return;
+        } catch (e) {}
         var u = null;
         try { u = JSON.parse(localStorage.getItem('hd_user') || 'null'); } catch (e) {}
         var ok = !!(u && u.email);
