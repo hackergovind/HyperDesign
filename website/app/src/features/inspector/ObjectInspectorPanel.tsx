@@ -75,7 +75,7 @@ export function ObjectInspectorPanel({
   };
 
   return (
-    <aside className="fixed right-0 top-14 bottom-0 z-30 w-[360px] max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl overflow-hidden flex flex-col">
+    <aside className="fixed right-0 top-14 bottom-0 z-30 w-[calc(100vw-48px)] sm:w-[360px] sm:max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl overflow-hidden flex flex-col">
       <InspectorHeader obj={obj} onClose={onClose} />
 
       {obj.svgSlug && (

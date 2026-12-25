@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { userScopedKey } from '../../lib/account';
+import { isSignedIn, userScopedKey } from '../../lib/account';
 import { fetchAccountState, saveAccountState, type StoredState } from '../../lib/accountState';
 import {
   BOARD_STORAGE_KEY,
@@ -12,6 +12,7 @@ import {
 const isBoard = (v: any): v is BoardSnapshot => !!v && Array.isArray(v.elements);
 
 function loadLocalBoard(): StoredState<BoardSnapshot> | null {
+  if (!isSignedIn()) return null;
   try {
     const raw = localStorage.getItem(userScopedKey(BOARD_STORAGE_KEY));
     if (raw) {
@@ -67,6 +68,10 @@ export function useBoardState(): BoardState {
   const pending = useRef<{ v: BoardSnapshot; at: number } | null>(null);
 
   useEffect(() => {
+    if (!isSignedIn()) {
+      setHydrated(true);
+      return;
+    }
     let cancelled = false;
     (async () => {
       const remote = (await fetchAccountState()).board as StoredState<BoardSnapshot> | undefined;
@@ -94,7 +99,7 @@ export function useBoardState(): BoardState {
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !isSignedIn()) return;
     const at = Math.max(Date.now(), atRef.current + 1);
     atRef.current = at;
     try {
@@ -113,7 +118,7 @@ export function useBoardState(): BoardState {
   useEffect(
     () => () => {
       window.clearTimeout(saveTimer.current);
-      if (pending.current) saveAccountState('board', pending.current.v, pending.current.at);
+      if (pending.current && isSignedIn()) saveAccountState('board', pending.current.v, pending.current.at);
     },
     []
   );

@@ -67,7 +67,7 @@ export function SimulationLabDrawer({
   return (
     <section
       data-testid="simulation-lab-drawer"
-      className="fixed left-14 right-0 bottom-0 z-30 h-[330px] border-t border-rock-700 bg-rock-925 shadow-[0_-12px_36px_rgba(0,0,0,0.14)] flex flex-col overflow-hidden"
+      className="fixed left-12 sm:left-14 right-0 bottom-0 z-30 h-[55svh] sm:h-[330px] border-t border-rock-700 bg-rock-925 shadow-[0_-12px_36px_rgba(0,0,0,0.14)] flex flex-col overflow-hidden"
     >
       <SimulationControlBar
         verdict={result?.verdict}

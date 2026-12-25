@@ -249,7 +249,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
   return (
     <aside
       data-testid="ai-chat-drawer"
-      className="fixed right-0 top-14 bottom-0 z-30 w-[410px] max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl flex flex-col text-rock-100"
+      className="fixed right-0 top-14 bottom-0 z-30 w-[calc(100vw-48px)] sm:w-[410px] sm:max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl flex flex-col text-rock-100"
     >
       {/* Header */}
       <div className="px-4 py-3 border-b border-rock-750 bg-rock-900/60 flex items-center justify-between gap-2 shrink-0">

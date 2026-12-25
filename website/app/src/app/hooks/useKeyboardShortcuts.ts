@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 export interface KeyboardShortcutDeps {
   onToggleSearch: () => void;
+  onSaveDiagram?: () => void;
   onCloseModals: () => void;
   onExitCommentMode: () => void;
   onUndo: () => void;
@@ -18,6 +19,13 @@ export function useKeyboardShortcuts(deps: KeyboardShortcutDeps) {
       const tag = (e.target as HTMLElement)?.tagName;
       const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        if (deps.onSaveDiagram) {
+          e.preventDefault();
+          deps.onSaveDiagram();
+        }
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         deps.onToggleSearch();

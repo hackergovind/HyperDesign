@@ -9,6 +9,12 @@ export interface StoredState<T> {
 
 const ENDPOINT = '/api/auth/state';
 
+export interface SaveStateResult {
+  ok: boolean;
+  status: number;
+  unauthorized?: boolean;
+}
+
 export async function fetchAccountState(): Promise<Partial<Record<AccountStateKey, StoredState<unknown>>>> {
   const token = getSession()?.token;
   if (!token) return {};
@@ -22,13 +28,23 @@ export async function fetchAccountState(): Promise<Partial<Record<AccountStateKe
   }
 }
 
-export function saveAccountState(key: AccountStateKey, v: unknown, at: number) {
+export async function saveAccountState(
+  key: AccountStateKey,
+  v: unknown,
+  at: number
+): Promise<SaveStateResult> {
   const token = getSession()?.token;
-  if (!token) return;
-  fetch(ENDPOINT, {
-    method: 'POST',
-    keepalive: true,
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ key, v, at }),
-  }).catch(() => {});
+  if (!token) return { ok: false, status: 401, unauthorized: true };
+  try {
+    const r = await fetch(ENDPOINT, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ key, v, at }),
+    });
+    if (r.status === 401) return { ok: false, status: 401, unauthorized: true };
+    return { ok: r.ok, status: r.status };
+  } catch {
+    return { ok: false, status: 0 };
+  }
 }

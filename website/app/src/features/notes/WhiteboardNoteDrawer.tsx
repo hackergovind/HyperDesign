@@ -140,7 +140,7 @@ export function WhiteboardNoteDrawer({ open, onOpen, onClose }: WhiteboardNoteDr
     <section
       data-testid="whiteboard-note-drawer"
       className={`fixed right-0 top-14 bottom-0 z-40 border-l border-neutral-300 bg-[#f8f9fa] shadow-[-10px_0_32px_rgba(0,0,0,0.12)] flex flex-col overflow-hidden transition-[width] duration-200 ${
-        expanded ? 'w-[calc(100vw-56px)]' : 'w-1/2 min-w-[420px]'
+        expanded ? 'w-[calc(100vw-48px)] sm:w-[calc(100vw-56px)]' : 'w-[calc(100vw-48px)] sm:w-[calc(100vw-56px)] md:w-1/2 md:min-w-[400px]'
       }`}
     >
       {/* Miro-style Dual-Weight Light Square Grid Surface */}

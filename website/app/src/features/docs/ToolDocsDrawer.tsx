@@ -48,7 +48,7 @@ export function ToolDocsDrawer({ open, initialSlug, onClose }: ToolDocsDrawerPro
       overlayTestId="tool-docs-overlay"
       panelTestId="tool-docs-modal"
       overlayClass="bg-black/55"
-      widthClass={browseAll ? 'w-full max-w-4xl h-[82vh] max-h-[680px]' : 'w-full max-w-2xl max-h-[82vh]'}
+      widthClass={browseAll ? 'w-full max-w-4xl h-[86svh] max-h-[680px]' : 'w-full max-w-2xl max-h-[86svh]'}
       panelClass="rounded-2xl border border-rock-750 bg-rock-925 shadow-2xl flex flex-col overflow-hidden transition-all"
     >
       <DocsHeader

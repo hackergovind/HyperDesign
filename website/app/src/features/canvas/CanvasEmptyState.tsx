@@ -1,11 +1,10 @@
-import { Plus, Sparkles } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 interface CanvasEmptyStateProps {
   onAddFirst: () => void;
-  onLoadSample: () => void;
 }
 
-export function CanvasEmptyState({ onAddFirst, onLoadSample }: CanvasEmptyStateProps) {
+export function CanvasEmptyState({ onAddFirst }: CanvasEmptyStateProps) {
   return (
     <div
       data-testid="empty-diagram-helper"
@@ -23,17 +22,6 @@ export function CanvasEmptyState({ onAddFirst, onLoadSample }: CanvasEmptyStateP
         <Plus className="w-8 h-8" />
       </button>
       <p className="text-sm font-medium text-rock-200 leading-snug">Add first step…</p>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onLoadSample();
-        }}
-        className="px-3.5 py-2 rounded-lg bg-rock-800 hover:bg-rock-700 border border-rock-600 text-xs font-medium text-n8n-300 flex items-center gap-1.5 transition"
-      >
-        <Sparkles className="w-3.5 h-3.5" />
-        <span>Load sample workflow</span>
-      </button>
     </div>
   );
 }

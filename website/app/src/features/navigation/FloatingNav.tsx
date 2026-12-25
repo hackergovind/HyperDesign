@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { SaveStatus } from '../../app/hooks/useLandscapeStore';
 import type { ActiveFilters, Diagram, DraftRecord, ModelObject, TeamRecord } from '../../types';
 import { collectAllTags, collectAllTechs, countActiveFilters } from '../../lib/filters';
 import { NavRail } from './NavRail';
@@ -53,6 +54,8 @@ export interface FloatingNavProps {
   onOpenSearchModal: () => void;
   onOpenShare: () => void;
   onOpenExport: () => void;
+  saveStatus?: SaveStatus;
+  onSaveDiagram?: () => void;
   onOpenShortcuts: () => void;
   onOpenMcp: () => void;
   onLoadSample: () => void;
@@ -101,6 +104,8 @@ export function FloatingNav({
   onOpenSearchModal,
   onOpenShare,
   onOpenExport,
+  saveStatus,
+  onSaveDiagram,
   onOpenShortcuts,
   onOpenMcp,
   onLoadSample,
@@ -141,18 +146,20 @@ export function FloatingNav({
         onLoadSample={onLoadSample}
       />
 
-      {/* n8n-style Full-Width Top Editor Header */}
-      <header className="fixed left-14 right-0 top-0 h-14 z-30 bg-rock-925 border-b border-rock-750 px-3 flex items-center justify-between gap-3">
+      {/* Full-Width Responsive Top Editor Header */}
+      <header className="fixed left-12 sm:left-14 right-0 top-0 h-14 z-30 bg-rock-925 border-b border-rock-750 px-2 sm:px-3 flex items-center justify-between gap-2 min-w-0">
         {/* Left: Navigation, Workflow Name, Drafts, Undo/Redo */}
-        <div className="flex items-center gap-1.5 min-w-0">
-          <NavHistoryButtons
-            canGoBack={canGoBack}
-            canGoForward={canGoForward}
-            onBack={onBack}
-            onForward={onForward}
-          />
+        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1">
+          <div className="hidden md:flex items-center shrink-0">
+            <NavHistoryButtons
+              canGoBack={canGoBack}
+              canGoForward={canGoForward}
+              onBack={onBack}
+              onForward={onForward}
+            />
+          </div>
 
-          <div className="h-5 mx-1 border-r border-rock-750" />
+          <div className="h-5 mx-1 border-r border-rock-750 hidden md:block shrink-0" />
 
           <CurrentDiagramMenu
             diagram={activeDiagram}
@@ -161,26 +168,30 @@ export function FloatingNav({
             onUpdateMeta={onUpdateDiagramMeta}
           />
 
-          <DraftsMenu
-            drafts={drafts}
-            activeDraftId={activeDraftId}
-            activeDraft={activeDraft}
-            open={openMenu === 'drafts'}
-            onToggle={() => toggle('drafts')}
-            onClose={closeMenu}
-            onSelectDraft={onSelectDraft}
-            onCreateDraft={onCreateDraft}
-          />
+          <div className="hidden 2xl:block shrink-0">
+            <DraftsMenu
+              drafts={drafts}
+              activeDraftId={activeDraftId}
+              activeDraft={activeDraft}
+              open={openMenu === 'drafts'}
+              onToggle={() => toggle('drafts')}
+              onClose={closeMenu}
+              onSelectDraft={onSelectDraft}
+              onCreateDraft={onCreateDraft}
+            />
+          </div>
 
-          <div className="h-5 mx-1 border-r border-rock-750 hidden md:block" />
+          <div className="h-5 mx-1 border-r border-rock-750 hidden 2xl:block shrink-0" />
 
-          <UndoRedoButtons canUndo={canUndo} canRedo={canRedo} onUndo={onUndo} onRedo={onRedo} />
+          <div className="hidden lg:flex items-center shrink-0">
+            <UndoRedoButtons canUndo={canUndo} canRedo={canRedo} onUndo={onUndo} onRedo={onRedo} />
+          </div>
         </div>
 
-        {/* Center: n8n-style Segmented Pill Switcher (Editor / Workflows / Flows / Filter) */}
+        {/* Center: Segmented Pill Switcher (Editor / Workflows / Flows / Filter) */}
         <div
           data-testid="diagram-action-bar"
-          className="hidden lg:flex items-center gap-0.5 p-1 rounded-lg bg-rock-800 border border-rock-750"
+          className="hidden 2xl:flex items-center gap-0.5 p-1 rounded-lg bg-rock-800 border border-rock-750 shrink-0"
         >
           <span className="h-7 px-3 rounded-md bg-rock-925 shadow-sm flex items-center text-xs font-semibold text-rock-0">
             Editor
@@ -221,12 +232,14 @@ export function FloatingNav({
           />
         </div>
 
-        {/* Right: Theme Toggle, Comments, Share, Export/Save */}
+        {/* Right: Theme Toggle, Comments, Share, Save, Export */}
         <HeaderActions
           darkMode={darkMode}
           commentCount={activeDiagram.comments.length}
           hasAiGuide={hasAiGuide}
           aiChatOpen={aiChatOpen}
+          saveStatus={saveStatus}
+          onSaveDiagram={onSaveDiagram}
           onToggleDarkMode={onToggleDarkMode}
           onOpenDemos={onOpenDemos}
           onOpenAiHead={onOpenAiHead}

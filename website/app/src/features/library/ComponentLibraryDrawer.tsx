@@ -46,7 +46,7 @@ export function ComponentLibraryDrawer({
   return (
     <aside
       data-testid="component-library-drawer"
-      className="fixed right-0 top-14 bottom-0 z-30 w-[380px] max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl flex flex-col overflow-hidden"
+      className="fixed right-0 top-14 bottom-0 z-30 w-[calc(100vw-48px)] sm:w-[380px] sm:max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl flex flex-col overflow-hidden"
     >
       <LibraryHeader nodeCount={nodes.length} placedCount={svgNodeCount} onClose={onClose} />
 

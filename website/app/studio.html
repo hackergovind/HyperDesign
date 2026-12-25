@@ -3,32 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SystemDesignSimulation — Architecture & Stress-Test Studio</title>
-    <script>
-      (function () {
-        // Public demo blueprints (?demo=...) open directly with zero login/signup required
-        try {
-          if (new URLSearchParams(location.search).has('demo')) return;
-        } catch (e) {}
-        var u = null;
-        try { u = JSON.parse(localStorage.getItem('hd_user') || 'null'); } catch (e) {}
-        var ok = !!(u && u.email);
-        if (ok && u.token) {
-          try {
-            var p = u.token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
-            while (p.length % 4) p += '=';
-            var d = JSON.parse(decodeURIComponent(atob(p).split('').map(function (c) {
-              return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-            }).join('')));
-            if (typeof d.x === 'number' && d.x < Date.now()) ok = false;
-          } catch (e) { ok = false; }
-        }
-        if (!ok) {
-          if (u) try { localStorage.removeItem('hd_user'); } catch (e) {}
-          location.replace('auth.html?mode=signup');
-        }
-      })();
-    </script>
+    <title>HyperDesign — Architecture & Stress-Test Studio</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

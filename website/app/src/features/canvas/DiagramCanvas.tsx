@@ -50,7 +50,6 @@ interface DiagramCanvasProps {
   onReplyComment: (commentId: string, text: string) => void;
   onToggleResolveComment: (commentId: string) => void;
   onDeleteComment: (commentId: string) => void;
-  onLoadSample: () => void;
   onDropSvgNode?: (entry: SvgRegistryEntry, x: number, y: number) => void;
   invalidEdgeIds?: Set<string>;
   simResult?: SimulationResult | null;
@@ -88,7 +87,6 @@ export function DiagramCanvas({
   onReplyComment,
   onToggleResolveComment,
   onDeleteComment,
-  onLoadSample,
   onDropSvgNode,
   invalidEdgeIds,
   simResult,
@@ -262,7 +260,6 @@ export function DiagramCanvas({
       {placedNodes.length === 0 && (
         <CanvasEmptyState
           onAddFirst={() => onDoubleClickCanvas(520, 310, 'system')}
-          onLoadSample={onLoadSample}
         />
       )}
 

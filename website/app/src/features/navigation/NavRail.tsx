@@ -1,4 +1,5 @@
-import { BookOpen, Boxes, HelpCircle, Layers, Search, Shuffle, Terminal } from 'lucide-react';
+import { BookOpen, Boxes, HelpCircle, Layers, LogIn, LogOut, Search, Shuffle, Terminal, User } from 'lucide-react';
+import { getSession, signOut } from '../../lib/account';
 import { LogoMark } from '../../sushi/atoms/LogoMark';
 import type { NavMenu } from './navTypes';
 
@@ -36,9 +37,9 @@ export function NavRail({
   return (
     <aside
       data-testid="n8n-left-rail"
-      className="fixed left-0 top-0 bottom-0 w-14 z-40 bg-rock-925 border-r border-rock-750 flex flex-col items-center py-3 justify-between"
+      className="fixed left-0 top-0 bottom-0 w-12 sm:w-14 z-40 bg-rock-925 border-r border-rock-750 flex flex-col items-center py-3 justify-between"
     >
-      <div className="flex flex-col items-center gap-2 w-full px-2">
+      <div className="flex flex-col items-center gap-2 w-full px-1.5 sm:px-2">
         <button
           type="button"
           onClick={onOpenDiagramsPopup}
@@ -175,20 +176,73 @@ export function NavRail({
         </div>
 
         <div className="relative">
-          <button
-            type="button"
-            onClick={() => onToggleMenu('user')}
-            className="h-8 w-8 rounded-full bg-n8n-400 text-xs font-bold text-neutral-900 flex items-center justify-center hover:ring-2 hover:ring-n8n-400/60 transition"
-            title="Kecome"
-          >
-            K
-          </button>
-          {openMenu === 'user' && (
-            <div className="fixed left-16 bottom-3 w-48 rounded-lg border border-rock-700 bg-rock-925 shadow-2xl p-3 z-50 text-xs">
-              <div className="font-semibold text-rock-0">Kecome</div>
-              <div className="text-rock-400 text-[11px]">Admin · Workflow Studio</div>
-            </div>
-          )}
+          {(() => {
+            const session = getSession();
+            const initial = (session?.name || session?.email || '').trim().charAt(0).toUpperCase();
+            return (
+              <>
+                <button
+                  type="button"
+                  data-testid="rail-account-button"
+                  onClick={() => onToggleMenu('user')}
+                  className={
+                    session
+                      ? 'h-8 w-8 rounded-full bg-n8n-400 text-xs font-bold text-neutral-900 flex items-center justify-center hover:ring-2 hover:ring-n8n-400/60 transition'
+                      : 'h-8 w-8 rounded-full border border-rock-600 bg-rock-800 text-rock-200 hover:bg-rock-700 hover:text-rock-0 flex items-center justify-center transition'
+                  }
+                  title={session ? session.name || session.email : 'Sign in'}
+                  aria-label={session ? `Account menu for ${session.name || session.email}` : 'Sign in menu'}
+                >
+                  {session ? initial || 'U' : <User className="w-4 h-4" />}
+                </button>
+                {openMenu === 'user' && (
+                  <div className="fixed left-16 bottom-3 w-56 rounded-lg border border-rock-700 bg-rock-925 shadow-2xl p-3 z-50 text-xs space-y-2.5">
+                    {session ? (
+                      <>
+                        <div>
+                          <div className="font-semibold text-rock-0 truncate">{session.name || 'Signed in'}</div>
+                          <div className="text-rock-400 text-[11px] truncate">{session.email}</div>
+                        </div>
+                        <button
+                          type="button"
+                          data-testid="rail-signout-button"
+                          onClick={() => {
+                            signOut();
+                            window.location.href = '/studio.html';
+                          }}
+                          className="w-full h-8 px-2.5 rounded-md border border-rock-700 bg-rock-800 hover:bg-rock-700 text-rock-100 font-medium flex items-center justify-center gap-1.5 transition"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Sign out</span>
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-[11px] leading-snug text-rock-300">
+                          Not signed in. Sign in to save diagrams and drafts.
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <a
+                            href="/auth.html?mode=login&reason=save&next=studio.html"
+                            className="w-full h-8 px-2.5 rounded-md bg-n8n-400 hover:bg-n8n-500 text-neutral-900 font-semibold flex items-center justify-center gap-1.5 transition"
+                          >
+                            <LogIn className="w-3.5 h-3.5" />
+                            <span>Log in</span>
+                          </a>
+                          <a
+                            href="/auth.html?mode=signup&reason=save&next=studio.html"
+                            className="w-full h-8 px-2.5 rounded-md border border-rock-600 bg-rock-800 hover:bg-rock-700 text-rock-100 font-medium flex items-center justify-center transition"
+                          >
+                            Sign up
+                          </a>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
       </div>
     </aside>

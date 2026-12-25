@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { GeneratedArchitecture } from '../ai/aiArchitect';
 import { DEMO_WORKFLOWS, type DemoWorkflow } from '../data/demoWorkflows';
 import { validateDiagramGraph } from '../data/svgRegistry';
-import { getSession } from '../lib/account';
+import {
+  consumePendingAction,
+  getSession,
+  isSignedIn,
+  stashPendingSave,
+  type SignInReason,
+} from '../lib/account';
 import { EMPTY_FILTERS } from '../lib/filters';
 import type { ActiveFilters, Diagram, ModelObject } from '../types';
 import { useLandscapeStore } from './hooks/useLandscapeStore';
@@ -27,6 +33,7 @@ import { SearchModal } from '../features/modals/SearchModal';
 import { PromptModal } from '../features/modals/PromptModal';
 import { ShareModal } from '../features/modals/ShareModal';
 import { ExportModal } from '../features/modals/ExportModal';
+import { SignInToSaveModal } from '../features/modals/SignInToSaveModal';
 import { ShortcutsModal } from '../features/modals/ShortcutsModal';
 import { McpModal } from '../features/modals/McpModal';
 import { AiArchitectModal } from '../components/AiArchitectModal';
@@ -43,8 +50,47 @@ export function App() {
   const [activeFlowStepIndex, setActiveFlowStepIndex] = useState<number | null>(null);
   const [commentMode, setCommentMode] = useState(false);
   const [aiGeneratedArch, setAiGeneratedArch] = useState<GeneratedArchitecture | null>(null);
+  const [signInReason, setSignInReason] = useState<SignInReason>('save');
+  const [saveToast, setSaveToast] = useState<{ text: string; tone: 'ok' | 'err' } | null>(null);
+  const toastTimerRef = useRef<number | undefined>(undefined);
+  const pendingActionHandledRef = useRef(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const chatScopeId = getSession()?.email?.toLowerCase() ?? 'guest';
+
+  const openSignInPrompt = (reason: SignInReason) => {
+    setSignInReason(reason);
+    overlays.setSignInModalOpen(true);
+  };
+
+  useEffect(() => {
+    if (pendingActionHandledRef.current || !isSignedIn()) return;
+    pendingActionHandledRef.current = true;
+    const action = consumePendingAction();
+    if (action === 'ai-head') {
+      overlays.setAiModalOpen(true);
+    } else if (action === 'ai-chat') {
+      selection.clearSelection();
+      overlays.setLibraryOpen(false);
+      overlays.setDocsOpen(false);
+      overlays.setNoteOpen(false);
+      overlays.setSimLabOpen(false);
+      overlays.setAiChatOpen(true);
+    }
+  }, []);
+
+  const showSaveToast = (text: string, tone: 'ok' | 'err' = 'ok') => {
+    window.clearTimeout(toastTimerRef.current);
+    setSaveToast({ text, tone });
+    toastTimerRef.current = window.setTimeout(() => setSaveToast(null), 3000);
+  };
+
+  useEffect(() => {
+    if (!store.pendingRestored) return;
+    store.clearPendingRestored();
+    showSaveToast('Diagram saved to your account.');
+  }, [store.pendingRestored]);
+
+  useEffect(() => () => window.clearTimeout(toastTimerRef.current), []);
 
   const navigation = useNavigation(landscape.diagrams[0].id);
   const viewport = useViewport();
@@ -188,8 +234,65 @@ export function App() {
     }
   }, []);
 
+  const handleSaveDiagram = async () => {
+    if (!isSignedIn()) {
+      openSignInPrompt('save');
+      return;
+    }
+    const res = await store.saveNow();
+    if (res.ok) {
+      showSaveToast('Saved to your account.');
+    } else if (res.unauthorized) {
+      openSignInPrompt('save');
+    } else {
+      showSaveToast('Could not save. Check your connection and try again.', 'err');
+    }
+  };
+
+  const handleCreateDraft = (name: string) => {
+    if (!isSignedIn()) {
+      openSignInPrompt('save');
+      return;
+    }
+    actions.createDraftItem(name);
+  };
+
+  const handleOpenAiHead = () => {
+    if (!isSignedIn()) {
+      openSignInPrompt('ai-head');
+      return;
+    }
+    overlays.setAiModalOpen(true);
+  };
+
+  const handleToggleAiChat = () => {
+    if (!isSignedIn()) {
+      openSignInPrompt('ai-chat');
+      return;
+    }
+    overlays.setAiChatOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        selection.clearSelection();
+        overlays.setLibraryOpen(false);
+        overlays.setDocsOpen(false);
+        overlays.setNoteOpen(false);
+        overlays.setSimLabOpen(false);
+      }
+      return next;
+    });
+  };
+
+  const redirectToAuthForSave = (mode: 'login' | 'signup') => {
+    stashPendingSave(landscape, undefined, signInReason);
+    window.location.href = `/auth.html?mode=${mode}&reason=${signInReason}&next=studio.html`;
+  };
+
   useKeyboardShortcuts({
     onToggleSearch: () => overlays.setSearchModalOpen((v) => !v),
+    onSaveDiagram: () => {
+      void handleSaveDiagram();
+    },
     onCloseModals: overlays.closeModals,
     onExitCommentMode: () => setCommentMode(false),
     onUndo: store.undo,
@@ -201,8 +304,8 @@ export function App() {
   });
 
   return (
-    <div className="w-screen h-screen bg-[var(--canvas-bg)] text-rock-100 overflow-hidden relative">
-      <div className="w-full h-full pt-14 pl-14 relative overflow-hidden">
+    <div className="w-screen h-[100svh] bg-[var(--canvas-bg)] text-rock-100 overflow-hidden relative">
+      <div className="w-full h-full pt-14 pl-12 sm:pl-14 relative overflow-hidden">
         <DiagramCanvas
           svgRef={svgRef}
           diagram={activeDiagram}
@@ -241,28 +344,19 @@ export function App() {
           onReplyComment={actions.replyComment}
           onToggleResolveComment={actions.toggleResolveComment}
           onDeleteComment={actions.deleteComment}
-          onLoadSample={actions.loadSample}
           onDropSvgNode={(entry, x, y) => actions.addSvgNode(entry, { x, y }, true)}
           invalidEdgeIds={graphValidation.invalidEdgeIds}
           simResult={simulation.simResult}
         />
 
-        {/* Guest Demo Return Banner (no login required) */}
+        {/* Demo Return Link (no login required) */}
         {isGuestDemo && !activeDiagram.parentObjectId && (
-          <div className="fixed left-[68px] top-[66px] z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-rock-925/95 border border-n8n-600/40 dark:border-n8n-400/40 shadow-md text-[11px]">
+          <div className="fixed left-[68px] top-[66px] z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-rock-925/95 border border-rock-700 shadow-md text-[11px]">
             <a
               href="/"
-              className="font-bold text-n8n-300 hover:underline transition"
+              className="font-semibold text-rock-100 hover:underline transition"
             >
-              ← Hero Demos
-            </a>
-            <span className="text-rock-500">·</span>
-            <span className="text-rock-300 font-medium">Live Demo Preview (No Login)</span>
-            <a
-              href="/auth.html?mode=signup"
-              className="ml-1 px-2 py-0.5 rounded-full bg-n8n-400 text-neutral-900 font-extrabold text-[10px] hover:bg-n8n-500 transition"
-            >
-              Sign up to Save
+              ← Back to Home
             </a>
           </div>
         )}
@@ -285,7 +379,7 @@ export function App() {
           return (
             <div
               data-testid="layer-breadcrumb-bar"
-              className="fixed left-[68px] top-[66px] z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rock-925/95 border border-rock-750 shadow-md text-[11px] max-w-[calc(100vw-160px)] overflow-x-auto"
+              className="fixed left-[58px] sm:left-[68px] top-[64px] z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rock-925/95 border border-rock-750 shadow-md text-[11px] max-w-[calc(100vw-72px)] overflow-x-auto"
             >
               {chain.map((d, idx) => (
                 <div key={d.id} className="flex items-center gap-1.5 shrink-0">
@@ -344,7 +438,7 @@ export function App() {
           onCreateDiagram={(name, level) => actions.createDiagram(name, level)}
           onUpdateDiagramMeta={actions.updateDiagramMeta}
           onSelectDraft={actions.selectDraft}
-          onCreateDraft={actions.createDraftItem}
+          onCreateDraft={handleCreateDraft}
           onFiltersChange={setFilters}
           onSelectFlow={setActiveFlowId}
           onFlowStepChange={setActiveFlowStepIndex}
@@ -352,30 +446,22 @@ export function App() {
           onOpenSearchModal={() => overlays.setSearchModalOpen(true)}
           onOpenShare={() => overlays.setShareModalOpen(true)}
           onOpenExport={() => overlays.setExportModalOpen(true)}
+          saveStatus={store.saveStatus}
+          onSaveDiagram={() => {
+            void handleSaveDiagram();
+          }}
           onOpenShortcuts={() => overlays.setShortcutsModalOpen(true)}
           onOpenMcp={() => overlays.setMcpModalOpen(true)}
           onLoadSample={actions.loadSample}
           onOpenDemos={() => overlays.setDemosModalOpen(true)}
-          onOpenAiHead={() => overlays.setAiModalOpen(true)}
+          onOpenAiHead={handleOpenAiHead}
           hasAiGuide={Boolean(
             aiGeneratedArch &&
               (activeDiagram.id === aiGeneratedArch.diagram.id ||
                 aiGeneratedArch.subDiagrams?.some((d) => d.id === activeDiagram.id))
           )}
           aiChatOpen={overlays.aiChatOpen}
-          onToggleAiChat={() => {
-            overlays.setAiChatOpen((prev) => {
-              const next = !prev;
-              if (next) {
-                selection.clearSelection();
-                overlays.setLibraryOpen(false);
-                overlays.setDocsOpen(false);
-                overlays.setNoteOpen(false);
-                overlays.setSimLabOpen(false);
-              }
-              return next;
-            });
-          }}
+          onToggleAiChat={handleToggleAiChat}
         />
 
         <BottomToolbar
@@ -387,7 +473,6 @@ export function App() {
           onAddObject={(kind) =>
             actions.addObjectToDiagram(500 + activeDiagram.placements.length * 26, 290, kind)
           }
-          onOpenPrompt={() => overlays.setPromptModalOpen(true)}
           onToggleCommentMode={() => setCommentMode((v) => !v)}
           libraryOpen={overlays.libraryOpen}
           onToggleLibrary={toggleLibrary}
@@ -440,7 +525,7 @@ export function App() {
         />
 
         <AiChatDrawer
-          open={overlays.aiChatOpen}
+          open={overlays.aiChatOpen && isSignedIn()}
           scopeId={chatScopeId}
           activeDiagram={activeDiagram}
           allObjects={landscape.objects}
@@ -544,7 +629,7 @@ export function App() {
       <McpModal open={overlays.mcpModalOpen} onClose={() => overlays.setMcpModalOpen(false)} />
 
       <AiArchitectModal
-        open={overlays.aiModalOpen}
+        open={overlays.aiModalOpen && isSignedIn()}
         activeArchitecture={aiGeneratedArch}
         onClose={() => overlays.setAiModalOpen(false)}
         onOpenGenerated={handleOpenGeneratedArchitecture}
@@ -555,6 +640,29 @@ export function App() {
         onClose={() => overlays.setDemosModalOpen(false)}
         onOpenDemo={handleOpenDemoWorkflow}
       />
+
+      <SignInToSaveModal
+        open={overlays.signInModalOpen}
+        reason={signInReason}
+        diagramName={activeDiagram.name}
+        onClose={() => overlays.setSignInModalOpen(false)}
+        onLogin={() => redirectToAuthForSave('login')}
+        onSignup={() => redirectToAuthForSave('signup')}
+      />
+
+      {saveToast && (
+        <div
+          role="status"
+          data-testid="save-toast"
+          className={`fixed right-4 bottom-20 z-50 px-3.5 py-2 rounded-lg border shadow-lg text-xs font-medium ${
+            saveToast.tone === 'err'
+              ? 'bg-red-50 dark:bg-red-950/90 border-red-300 dark:border-red-700 text-red-700 dark:text-red-200'
+              : 'bg-rock-925 border-rock-700 text-rock-0'
+          }`}
+        >
+          {saveToast.text}
+        </div>
+      )}
     </div>
   );
 }

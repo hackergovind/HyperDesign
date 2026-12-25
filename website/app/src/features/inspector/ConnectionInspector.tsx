@@ -34,7 +34,7 @@ export function ConnectionInspector({
   const tgt = allObjects.find((n) => n.id === connection.targetId);
 
   return (
-    <aside className="fixed right-0 top-14 bottom-0 z-30 w-[360px] max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl p-4 space-y-3 text-xs overflow-y-auto">
+    <aside className="fixed right-0 top-14 bottom-0 z-30 w-[calc(100vw-48px)] sm:w-[360px] sm:max-w-[calc(100vw-56px)] border-l border-rock-750 bg-rock-925 shadow-2xl p-4 space-y-3 text-xs overflow-y-auto">
       <div className="flex items-center justify-between">
         <div>
           <div className="text-[11px] uppercase tracking-wider text-cyan-300 font-semibold">

@@ -14,7 +14,7 @@ export function ZoomControls({ zoom, onZoomIn, onZoomOut, onZoomReset }: ZoomCon
   return (
     <div
       data-testid="diagram-zoom-controls"
-      className="fixed left-[72px] bottom-4 z-30 flex items-center gap-1.5"
+      className="fixed left-14 sm:left-[72px] bottom-[62px] lg:bottom-4 z-20 lg:z-30 flex items-center gap-1 sm:gap-1.5"
     >
       <button
         type="button"

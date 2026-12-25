@@ -1,1122 +1,669 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 18'%3E%3Cpath d='M3 17 9 1h3L6 17zM10 17 16 1h3l-6 16zM17 17 23 1h3l-6 16z' fill='%23e7bd64'/%3E%3C/svg%3E">
-<title>HyperDesign — System Design Studio</title>
-<link rel="stylesheet" href="theme.css">
-<style>
-:root{
-  --bg:#0e0904; --hi:#f7e6c4; --gold:#e7bd64; --deep:#a56e36; --ink:#f5f4f7; --grey:rgba(245,244,247,.62);
-  --u:min(calc(100vw/1440),calc(100vh/900));
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--ink);font-family:"Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body{overflow-x:hidden}
-#track{position:relative;width:100%}
-#stage{position:fixed;inset:0;overflow:hidden}
-#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-a{color:inherit;text-decoration:none}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HyperDesign — System Architecture &amp; Stress-Test Studio</title>
+  <meta name="description" content="Draw C4 diagrams from 284 typed components, simulate 6 load and failure scenarios up to 10K RPS, validate port wiring, and export Mermaid, SVG, or JSON.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="HyperDesign">
+  <meta name="theme-color" content="#fafaf9">
+  <link rel="icon" type="image/png" href="favicon.png">
 
-/* nav */
-.nav{position:fixed;top:0;left:0;right:0;height:calc(92*var(--u));display:flex;align-items:center;padding:0 calc(42*var(--u));z-index:20}
-.links{position:absolute;left:calc(615*var(--u));display:flex;gap:calc(36*var(--u));font-size:max(10px,calc(11.5*var(--u)));font-weight:600;letter-spacing:.09em}
-.links a{opacity:.92}
-.links .plus{margin-left:calc(7*var(--u))}
-.navlogin{margin-left:auto;font-size:max(10px,calc(11.5*var(--u)));font-weight:600;letter-spacing:.09em;color:var(--grey);transition:color .3s}
-.navlogin:hover{color:var(--hi)}
-.navsign{margin-left:calc(22*var(--u));height:calc(42*var(--u));min-height:32px;padding:0 calc(22*var(--u));display:flex;align-items:center;border-radius:999px;border:1px solid rgba(231,189,100,.42);background:rgba(14,9,4,.55);font-size:max(10px,calc(11*var(--u)));font-weight:600;letter-spacing:.08em;transition:border-color .3s,background .3s}
-.navsign:hover{border-color:rgba(231,189,100,.9);background:rgba(24,17,9,.85)}
-.navcta{margin-left:calc(10*var(--u));height:calc(42*var(--u));min-height:32px;padding:0 calc(24*var(--u));display:flex;align-items:center;border-radius:999px;background:rgba(40,36,32,.82);font-size:max(10px,calc(11*var(--u)));font-weight:600;letter-spacing:.08em}
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HyperDesign">
+  <meta property="og:title" content="HyperDesign — System Architecture &amp; Stress-Test Studio">
+  <meta property="og:description" content="Draw C4 diagrams from 284 typed components, simulate 6 traffic and failure scenarios, and export Mermaid, SVG, or JSON.">
+  <meta property="og:locale" content="en_US">
 
-/* text blocks */
-.blk{position:absolute;z-index:10;will-change:transform,opacity}
-.eyebrow{display:flex;align-items:center;gap:calc(12*var(--u));font-size:max(10px,calc(12*var(--u)));font-weight:500;letter-spacing:.24em;color:rgba(245,244,247,.6);text-transform:uppercase}
-.h{font-family:"Kola","Geist",system-ui,sans-serif;font-weight:400;letter-spacing:-.022em;line-height:1.1;color:var(--ink)}
-.h .ln{display:block;white-space:pre}
-.h .sc{opacity:.45}
-.p{color:var(--grey);font-size:max(13px,calc(15.5*var(--u)));line-height:1.48;letter-spacing:-.003em}
-#hero{left:calc(71*var(--u));top:calc(50% - 196*var(--u))}
-.brand{display:inline-flex;align-items:center;gap:calc(16*var(--u));font-family:"Kola","Geist",system-ui,sans-serif;font-weight:400;font-size:calc(66*var(--u));line-height:1;letter-spacing:-.03em;color:var(--ink);margin-bottom:calc(76*var(--u))}
-.brand svg{width:calc(56*var(--u));height:calc(44*var(--u));flex:none}
-#hero .h{font-size:calc(50*var(--u));margin-top:calc(26*var(--u))}
-#hero .p{margin-top:calc(24*var(--u));max-width:calc(560*var(--u))}
-.btns{display:flex;gap:calc(18*var(--u));margin-top:calc(40*var(--u))}
-.btn{height:calc(44*var(--u));min-height:36px;border-radius:999px;display:flex;align-items:center;font-size:max(10px,calc(11.5*var(--u)));font-weight:600;letter-spacing:.09em;white-space:nowrap}
-.btn.pri{background:#fff;color:#141008;padding:0 calc(8*var(--u)) 0 calc(24*var(--u));gap:calc(16*var(--u))}
-.btn.pri b{width:calc(30*var(--u));height:calc(30*var(--u));min-width:24px;min-height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f9d98c,#e7bd64 55%,#b9873f);display:grid;place-items:center;font-weight:500;font-size:max(13px,calc(17*var(--u)));color:#3a2608}
-.btn.sec{background:rgba(40,36,32,.82);padding:0 calc(26*var(--u))}
-#secB{left:calc(71*var(--u));top:calc(50% + 66*var(--u))}
-#secB .h{font-size:calc(38*var(--u));margin-top:calc(22*var(--u))}
-#secB .p{margin-top:calc(20*var(--u))}
-#secC{left:0;right:0;top:calc(50% - 290*var(--u));text-align:center;pointer-events:none;transition:opacity .35s ease}
-#secC .eyebrow{justify-content:center}
-#secC .h{font-size:calc(38*var(--u));margin-top:calc(12*var(--u));text-shadow:0 4px 28px rgba(14,9,4,.95)}
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="HyperDesign — System Architecture &amp; Stress-Test Studio">
+  <meta name="twitter:description" content="Draw C4 diagrams from 284 typed components, run load and outage simulations up to 10K RPS, and export clean diagrams.">
 
-/* Slide 3 BOXLESS floating Demo Showcase directly over live WebGL visualization */
-.demoDock{
-  position:relative;
-  width:min(1360px,96vw);
-  margin:calc(22*var(--u)) auto 0;
-  padding:0;
-  background:transparent;
-  border:0;
-  box-shadow:none;
-  text-align:left;
-  transform-origin:50% 55%;
-  transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .45s ease;
-}
-.demoDockHead{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.demoBadge{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1b1206;background:linear-gradient(135deg,#f9d98c,#e7bd64);padding:5px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 20px rgba(231,189,100,.28)}
-.demoFreePill{font-size:10.5px;font-weight:600;letter-spacing:.06em;color:var(--hi);border:1px solid rgba(231,189,100,.38);background:rgba(14,9,4,.48);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:4px 11px;border-radius:999px;white-space:nowrap}
-.demoTrackWrap{position:relative;padding:0 52px}
-.demoArr{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid rgba(231,189,100,.48);background:rgba(14,9,4,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--hi);font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:all .25s ease;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.demoArr:hover{border-color:rgba(231,189,100,.95);background:rgba(231,189,100,.24);transform:translateY(-50%) scale(1.08)}
-#demoPrev{left:2px}
-#demoNext{right:2px}
-.demoTrack{
-  display:flex;
-  gap:22px;
-  overflow-x:auto;
-  scroll-snap-type:x mandatory;
-  scroll-behavior:smooth;
-  padding:10px 6px 14px;
-  scrollbar-width:none;
-}
-.demoTrack::-webkit-scrollbar{display:none}
-.demoCard{
-  flex:0 0 min(460px,84vw);
-  scroll-snap-align:center;
-  border-radius:22px;
-  border:1px solid rgba(231,189,100,.32);
-  background:linear-gradient(165deg,rgba(26,18,9,.64) 0%,rgba(12,8,4,.76) 100%);
-  backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
-  padding:20px 22px 18px;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-  box-shadow:0 24px 64px rgba(0,0,0,.52),0 0 0 1px rgba(255,245,215,.06) inset;
-  transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .3s ease,box-shadow .3s ease;
-}
-.demoCard:hover{
-  transform:translateY(-6px) scale(1.01);
-  border-color:rgba(231,189,100,.78);
-  box-shadow:0 30px 76px rgba(0,0,0,.6),0 0 36px rgba(231,189,100,.12);
-}
-.demoCardTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.demoCardHeadLeft{display:flex;align-items:center;gap:10px;min-width:0}
-.demoIcon{width:38px;height:38px;border-radius:12px;border:1px solid rgba(231,189,100,.34);background:rgba(231,189,100,.12);display:grid;place-items:center;font-size:18px;color:var(--gold);flex:none}
-.demoCard h3{font-family:"Geist",system-ui,sans-serif;font-size:18px;font-weight:600;color:var(--hi);letter-spacing:-.015em;line-height:1.2}
-.demoTag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);padding:4px 9px;border-radius:999px;border:1px solid rgba(231,189,100,.28);background:rgba(231,189,100,.08);white-space:nowrap}
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "HyperDesign",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web",
+      "description": "Node-based C4 system architecture studio with 284 components, port-type validation, Mermaid/SVG/JSON export, MCP server tooling, and 6 traffic stress scenarios.",
+      "offers": {
+        "@type": "Offer",
+        "priceCurrency": "USD",
+        "price": "0",
+        "availability": "https://schema.org/InStock",
+        "description": "Open Studio with 6 reference blueprints."
+      }
+    }
+  </script>
 
-/* Live visual mini-diagram preview inside each demo card */
-.demoPreview{
-  width:100%;
-  height:148px;
-  border-radius:14px;
-  border:1px solid rgba(231,189,100,.2);
-  background:radial-gradient(circle at 50% 45%,rgba(231,189,100,.08),rgba(8,5,2,.76) 78%);
-  overflow:hidden;
-  position:relative;
-}
-.demoPreview svg{width:100%;height:100%;display:block}
-.demoFlowDash{stroke-dasharray:5 4;animation:demoFlow 2.6s linear infinite}
-@keyframes demoFlow{to{stroke-dashoffset:-18}}
-
-.demoCard p{font-size:13px;line-height:1.5;color:rgba(245,244,247,.78);margin:0}
-.demoStats{display:flex;align-items:center;gap:10px;font-size:11px;color:rgba(247,230,196,.78);font-weight:600}
-.demoActions{display:flex;gap:10px;margin-top:2px}
-.demoBtn{flex:1;height:40px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:all .22s ease;border:1px solid transparent}
-.demoBtn.ghost{flex:0 0 112px;background:rgba(255,255,255,.06);border-color:rgba(231,189,100,.32);color:var(--hi)}
-.demoBtn.ghost:hover{background:rgba(231,189,100,.16);border-color:rgba(231,189,100,.7)}
-.demoBtn.solid{background:linear-gradient(135deg,#f9d98c,#e7bd64 60%,#c68f3c);color:#261704;font-weight:700;box-shadow:0 8px 24px rgba(231,189,100,.24)}
-.demoBtn.solid:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.demoDots{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
-.demoDot{width:8px;height:8px;border-radius:999px;background:rgba(231,189,100,.3);border:0;padding:0;cursor:pointer;transition:all .25s ease}
-.demoDot.on{width:28px;background:var(--gold);box-shadow:0 0 12px rgba(231,189,100,.55)}
-
-/* Pop-up Docs Modal on Hero Page */
-.demoModalBg{position:fixed;inset:0;z-index:60;background:rgba(6,4,2,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:18px}
-.demoModalBg.open{display:flex}
-.demoModal{width:min(760px,96vw);max-height:86vh;overflow-y:auto;border-radius:20px;border:1px solid rgba(231,189,100,.34);background:linear-gradient(165deg,rgba(24,16,8,.96),rgba(12,8,4,.98));box-shadow:0 32px 90px rgba(0,0,0,.68);padding:24px;color:var(--ink)}
-.demoModalTop{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid rgba(231,189,100,.16)}
-.demoModalTop h3{font-size:21px;font-weight:600;margin-top:6px;color:var(--hi)}
-.demoModalTop p{font-size:13px;color:var(--grey);line-height:1.5;margin-top:6px}
-.demoModalClose{width:34px;height:34px;border-radius:50%;border:1px solid rgba(231,189,100,.3);background:rgba(255,255,255,.04);color:var(--hi);font-size:18px;cursor:pointer;flex:none}
-.demoModalGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.demoModalBox{border:1px solid rgba(231,189,100,.16);background:rgba(255,255,255,.025);border-radius:14px;padding:14px}
-.demoModalBox h4{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
-.demoModalBox ol,.demoModalBox ul{padding-left:18px;font-size:12.5px;color:rgba(245,244,247,.82);line-height:1.55;display:flex;flex-direction:column;gap:6px}
-.demoModalFoot{margin-top:16px;padding-top:14px;border-top:1px solid rgba(231,189,100,.16);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-
-/* reviews marquee: two transparent rails scrolling opposite ways, edge-faded by mask, paused on hover */
-#revWrap{position:absolute;left:0;right:0;top:calc(50% - 330*var(--u));z-index:8;opacity:0;pointer-events:none;perspective:calc(1400*var(--u))}
-#revWrap .eyebrow{justify-content:center}
-#revWrap .h{font-size:calc(32*var(--u));margin-top:calc(16*var(--u));text-align:center;text-shadow:0 2px 22px rgba(14,9,4,.9)}
-#rev{transform-origin:50% 0;display:flex;flex-direction:column;gap:calc(14*var(--u));margin-top:calc(22*var(--u))}
-.rvRail{overflow:hidden;width:100%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
-.rvTrack{display:flex;width:max-content;animation:rvL 42s linear infinite;will-change:transform}
-.rvRail.rev .rvTrack{animation-name:rvR;animation-duration:48s}
-.rvRail:hover .rvTrack{animation-play-state:paused}
-@keyframes rvL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes rvR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-.rvSet{display:flex;gap:calc(14*var(--u));padding-right:calc(14*var(--u))}
-.rv{width:max(290px,calc(350*var(--u)));flex:none;border-radius:14px;border:1px solid rgba(231,189,100,.16);background:rgba(14,9,4,.66);box-shadow:0 1px 2px rgba(9,9,11,.04);padding:calc(18*var(--u)) calc(20*var(--u));display:flex;flex-direction:column;gap:10px;transition:border-color .45s cubic-bezier(.16,1,.3,1),background .45s cubic-bezier(.16,1,.3,1)}
-.rv:hover{border-color:rgba(231,189,100,.42);background:rgba(24,17,9,.82)}
-.rv .stars{color:var(--gold);font-size:12px;letter-spacing:2px}
-.rv blockquote{font-weight:400;font-size:14.5px;line-height:1.55;color:var(--ink);letter-spacing:-.005em}
-.rv blockquote em{font-style:normal;color:var(--gold)}
-.rv .who{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:4px}
-.rv .who .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:#3a2608;letter-spacing:.02em;flex:none;background:radial-gradient(circle at 35% 30%,#f9d98c,#e7bd64 55%,#b9873f)}
-.rv .who b{display:block;font-weight:600;font-size:13px;line-height:1.2}
-.rv .who small{display:block;color:var(--grey);font-size:12px;margin-top:2px}
-
-.hide{opacity:0}
-@media (max-width:820px),(max-aspect-ratio:1/1){
-  :root{--u:calc(100vw/430)}
-  .links{display:none}
-  .nav{height:64px;padding:0 18px}
-  .navlogin{display:none}
-  .navsign,.navcta{height:36px;font-size:10.5px}
-  .navsign{padding:0 14px;margin-left:auto}
-  .navcta{padding:0 16px;margin-left:8px}
-  #hero{left:22px;right:22px;top:auto;bottom:12vh}
-  .brand{font-size:calc(50*var(--u));gap:calc(12*var(--u));margin-bottom:calc(26*var(--u))}
-  #hero .brand svg{width:calc(43*var(--u));height:calc(34*var(--u))}
-  #hero .h{font-size:clamp(30px,8.6vw,46px);margin-top:16px}
-  #hero .p{font-size:14px;margin-top:16px}
-  .btns{margin-top:26px;gap:10px}
-  .btn{font-size:10.5px}
-  .btn.pri{padding:0 6px 0 18px;gap:12px}
-  .btn.sec{padding:0 18px}
-  #secB{left:22px;right:22px;top:auto;bottom:11vh}
-  #secB .h{font-size:clamp(24px,6.8vw,36px);margin-top:14px}
-  #secB .p{font-size:14px}
-  #secB .p br{display:none}
-  #secC{top:auto;bottom:4vh;padding:0 6px}
-  #secC .h{font-size:clamp(22px,6vw,32px);margin-top:8px}
-  .demoDock{margin-top:14px}
-  .demoTrackWrap{padding:0 6px}
-  .demoArr{width:34px;height:34px;font-size:18px}
-  .demoModalGrid{grid-template-columns:1fr}
-  .eyebrow{font-size:10.5px}
-  #revWrap{top:19vh}
-  #revWrap::before{content:"";position:absolute;left:0;right:0;top:-80px;height:260px;z-index:-1;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,rgba(14,9,4,.94) 0%,rgba(14,9,4,.6) 42%,rgba(14,9,4,0) 72%)}
-  #revWrap .h{font-size:clamp(22px,6.4vw,32px);margin-top:12px}
-  .rv{width:max(280px,calc(330*var(--u)))}
-}
-@media (max-width:400px){
-  .navsign{padding:0 11px}
-  .navcta{padding:0 13px}
-}
-@media (max-width:820px) and (min-width:600px),(max-aspect-ratio:1/1) and (min-width:600px){
-  #revWrap{top:17vh}
-}
-@media (prefers-reduced-motion:reduce){
-  .blk{transition:none}
-  .rvRail{overflow:visible;-webkit-mask-image:none;mask-image:none}
-  .rvRail.rev{display:none}
-  .rvTrack{animation:none;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:calc(14*var(--u));padding:0 calc(18*var(--u))}
-  .rvSet{display:contents}
-  .rvDup{display:none}
-  .rv{width:auto;justify-self:stretch}
-}
-@media (prefers-reduced-motion:reduce) and (max-width:820px),(prefers-reduced-motion:reduce) and (max-aspect-ratio:1/1){
-  #revWrap{top:12vh}
-  .rv blockquote{font-size:13.5px;line-height:1.45}
-}
-</style>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="landing.css">
 </head>
 <body>
-<div id="track"></div>
-<div id="stage">
-  <canvas id="gl"></canvas>
+  <a class="skip-link" href="#main">Skip to main content</a>
 
-  <section class="blk" id="hero">
-    <a class="brand hide" href="#" aria-label="HyperDesign — home"><svg viewBox="3 0 23 18" aria-hidden="true"><defs><linearGradient id="mg2" x1="0" x2="1"><stop offset="0" stop-color="#f4d898"/><stop offset="1" stop-color="#c8913f"/></linearGradient><g id="mark2"><path d="M3 17 9 1h3L6 17zM10 17 16 1h3l-6 16zM17 17 23 1h3l-6 16z" fill="url(#mg2)"/></g></defs><use href="#mark2"/></svg><span>HyperDesign</span></a>
-    <div class="eyebrow hide" data-scr="SYSTEM ARCHITECTURE STUDIO"><span>SYSTEM ARCHITECTURE STUDIO</span></div>
-    <h1 class="h" data-lines="Model Systems.|Simulate The Load."><span class="ln">Model Systems.</span><span class="ln">Simulate The Load.</span></h1>
-    <p class="p hide">A living C4 model for your architecture — 284 production-grade nodes, traffic simulation and capacity audits on one canvas.<br>Plan, monitor and scale systems without limits.</p>
-    <div class="btns">
-      <a class="btn pri hide" href="studio.html">LAUNCH STUDIO <b>+</b></a>
-    </div>
-  </section>
+  <!-- Sticky Navigation Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="HyperDesign — Home">
+        <img class="brand-logo-img" src="logo-hyperdesign-dark.png" width="650" height="172" alt="HyperDesign">
+      </a>
 
-  <section class="blk" id="secB">
-    <div class="eyebrow" data-scr="ABOUT THE STUDIO"><span>ABOUT THE STUDIO</span></div>
-    <h2 class="h" data-lines="One Studio.|Every Architecture Decision."><span class="ln">One Studio.</span><span class="ln">Every Architecture Decision.</span></h2>
-    <p class="p">We unify C4 modeling, flow playback and load simulation into a single canvas —<br>so you can focus on shipping, not guessing.</p>
-  </section>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#blueprints">Blueprints</a>
+        <a href="#features">Features</a>
+        <a href="#plans">Plans</a>
+        <a href="#faq">FAQ</a>
+      </nav>
 
-  <section class="blk" id="secC">
-    <div class="eyebrow" data-scr="READY-TO-EVALUATE BLUEPRINTS"><span>READY-TO-EVALUATE BLUEPRINTS</span></div>
-    <h2 class="h" data-lines="The Future of Architecture|Starts on One Canvas"><span class="ln">The Future of Architecture</span><span class="ln">Starts on One Canvas</span></h2>
-
-    <div class="demoDock" id="demoDock" aria-label="Interactive demo blueprints carousel">
-      <div class="demoDockHead">
-        <span class="demoBadge">6 Live Architecture Demos</span>
-        <span class="demoFreePill">No Login Required · Slide Left ↔ Right</span>
-      </div>
-
-      <div class="demoTrackWrap">
-        <button type="button" class="demoArr" id="demoPrev" aria-label="Slide demos left">‹</button>
-        <div class="demoTrack" id="demoTrack"></div>
-        <button type="button" class="demoArr" id="demoNext" aria-label="Slide demos right">›</button>
-      </div>
-      <div class="demoDots" id="demoDots" role="tablist" aria-label="Demo slides"></div>
-    </div>
-  </section>
-
-  <div id="revWrap">
-    <div class="eyebrow" data-scr="CUSTOMER REVIEWS"><span>CUSTOMER REVIEWS</span></div>
-    <h2 class="h" data-lines="Loved by teams|who ship the systems"><span class="ln">Loved by teams</span><span class="ln">who ship the systems</span></h2>
-    <div id="rev" aria-label="Customer reviews">
-    <div class="rvRail">
-      <div class="rvTrack"><div class="rvSet">
-        <div class="rv"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“We used to argue about scaling in docs for days. Now we push <em>10K RPS</em> through the canvas, watch the bottleneck light up, and ship the fix the same afternoon.”</blockquote><div class="who"><span class="av" aria-hidden="true">AM</span><span><b>Aarav Mehta</b><small>Staff Engineer · Finlytics</small></span></div></div>
-        <div class="rv"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“C4 modeling and load simulation on one canvas is exactly what our design reviews were missing. Onboarding a new architect now takes <em>a day, not a sprint</em>.”</blockquote><div class="who"><span class="av" aria-hidden="true">SA</span><span><b>Sofia Almeida</b><small>Principal Architect · Nimbus Cloud</small></span></div></div>
-        <div class="rv"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“I caught a cache-miss storm at <em>6K RPS</em> before it ever touched production. That single finding paid for HyperDesign ten times over.”</blockquote><div class="who"><span class="av" aria-hidden="true">RI</span><span><b>Rohan Iyer</b><small>Head of Platform · QuickPay</small></span></div></div>
-        <div class="rv"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Flow playback makes our Kafka pipelines clear to the whole team — not just the two people who drew them. Design reviews finally feel like a <em>shared language</em>.”</blockquote><div class="who"><span class="av" aria-hidden="true">MC</span><span><b>Maya Chen</b><small>Engineering Manager · Ledgerly</small></span></div></div>
-      </div></div>
-    </div>
-    <div class="rvRail rev">
-      <div class="rvTrack"><div class="rvSet">
-        <div class="rv"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“From whiteboard chaos to a simulated, measured design in one sitting. SLO planning stopped being guesswork and started being <em>engineering</em>.”</blockquote><div class="who"><span class="av" aria-hidden="true">DO</span><span><b>Daniel Okafor</b><small>CTO · StackHarbor</small></span></div></div>
-        <div class="rv"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Latency budgets stopped being a spreadsheet exercise. I replay the spike on the canvas, fix the hot path, and <em>re-run the load in minutes</em>.”</blockquote><div class="who"><span class="av" aria-hidden="true">PN</span><span><b>Priya Nair</b><small>SRE Lead · CloudKite</small></span></div></div>
-        <div class="rv"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Every building block we use — gateway, queue, cache, replica — lives in one node library. A full production topology takes <em>one afternoon</em>.”</blockquote><div class="who"><span class="av" aria-hidden="true">LW</span><span><b>Lucas Weber</b><small>Solutions Architect · Northwind Tech</small></span></div></div>
-        <div class="rv"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Jumping from a C4 diagram straight into a 10K RPS run is a superpower in incident reviews. Everyone finally sees the <em>same system</em>.”</blockquote><div class="who"><span class="av" aria-hidden="true">AR</span><span><b>Ananya Rao</b><small>Senior SRE · Meshway</small></span></div></div>
-      </div></div>
-    </div>
-  </div></div>
-</div>
-
-<nav class="nav" id="nav">
-  <div class="links hide"><a href="#about">ABOUT</a><a href="#canvas">DEMOS</a><a href="#reviews">REVIEWS</a><a href="studio.html">STUDIO</a></div>
-  <a class="navlogin hide" href="auth.html?mode=login">LOG IN</a>
-  <a class="navsign hide" href="auth.html?mode=signup">SIGN UP</a>
-  <a class="navcta hide" href="studio.html">LAUNCH STUDIO</a>
-</nav>
-
-<div class="demoModalBg" id="demoModalBg" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
-  <div class="demoModal">
-    <div class="demoModalTop">
-      <div>
-        <span class="demoBadge" id="demoModalBadge">Blueprint</span>
-        <h3 id="demoModalTitle">Workflow Documentation</h3>
-        <p id="demoModalSummary"></p>
-      </div>
-      <button type="button" class="demoModalClose" id="demoModalClose" aria-label="Close docs">×</button>
-    </div>
-    <div class="demoModalGrid">
-      <div class="demoModalBox">
-        <h4>Workflow Steps</h4>
-        <ol id="demoModalSteps"></ol>
-      </div>
-      <div class="demoModalBox">
-        <h4>Reliability &amp; Evaluation</h4>
-        <ul id="demoModalRel"></ul>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm desktop-only" href="auth.html?mode=login">Log in</a>
+        <a class="btn btn-secondary btn-sm desktop-only" href="auth.html?mode=signup">Sign up</a>
+        <a class="btn btn-primary btn-sm" href="studio.html">Open Studio →</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
       </div>
     </div>
-    <div class="demoModalFoot">
-      <span id="demoModalStats" style="font-size:11.5px;color:var(--grey)"></span>
-      <div style="display:flex;gap:8px">
-        <button type="button" class="demoBtn ghost" id="demoModalCloseBtn" style="padding:0 18px">Close</button>
-        <a class="demoBtn solid" id="demoModalLaunch" href="studio.html" style="padding:0 20px">Open in Studio →</a>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="drawer-bg" id="drawerBg"></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Navigation menu">
+      <div class="drawer-head">
+        <span class="brand">
+          <img class="brand-logo-img brand-logo-sm" src="logo-hyperdesign-dark.png" width="650" height="172" alt="HyperDesign">
+        </span>
+        <button class="modal-close" id="drawerClose" type="button" aria-label="Close navigation menu">×</button>
+      </div>
+      <nav class="drawer-links" aria-label="Mobile navigation">
+        <a href="#blueprints">Blueprints</a>
+        <a href="#features">Features</a>
+        <a href="#standards">Standards</a>
+        <a href="#plans">Plans</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="drawer-cta">
+        <a class="btn btn-secondary" href="auth.html?mode=login">Log in</a>
+        <a class="btn btn-primary" href="studio.html">Open Studio →</a>
       </div>
     </div>
   </div>
-</div>
 
-<script>
-(()=>{
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const $ = s=>document.querySelector(s);
-const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-const lerp=(a,b,t)=>a+(b-a)*t;
-const seg=(s,a,b)=>clamp((s-a)/(b-a));
-const eo=t=>1-Math.pow(1-t,3);
+  <main id="main">
+    <!-- Hero Section -->
+    <section class="hero" id="top">
+      <div class="hero-grid-lines" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <h1 class="h1">
+          Model Systems.<br>
+          Simulate The Load.
+        </h1>
 
-/* ---------- monotone cubic tracks: smooth, no overshoot, keyed on reel time ---------- */
-function track(keys){
-  const n=keys.length, xs=keys.map(k=>k[0]), ys=keys.map(k=>k[1]);
-  const d=[],m=[];
-  for(let i=0;i<n-1;i++) d.push((ys[i+1]-ys[i])/(xs[i+1]-xs[i]));
-  m[0]=d[0]||0; m[n-1]=d[n-2]||0;
-  for(let i=1;i<n-1;i++) m[i]=(d[i-1]*d[i]<=0)?0:(d[i-1]+d[i])/2;
-  for(let i=0;i<n-1;i++){ if(d[i]===0){m[i]=0;m[i+1]=0;continue;} const a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b; if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i];} }
-  // flat ends so motion starts and settles softly
-  m[0]=0; m[n-1]=0;
-  return x=>{
-    if(x<=xs[0]) return ys[0]; if(x>=xs[n-1]) return ys[n-1];
-    let i=0; while(x>xs[i+1]) i++;
-    const h=xs[i+1]-xs[i], t=(x-xs[i])/h, t2=t*t, t3=t2*t;
-    return (2*t3-3*t2+1)*ys[i]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*ys[i+1]+(t3-t2)*h*m[i+1];
-  };
-}
+        <p class="lead">
+          Draw C4 diagrams from <span class="num">284</span> typed components and run <span class="num">6</span> load or outage scenarios up to <span class="num">10K</span> RPS before you provision a single server.
+        </p>
 
-/* ---------- scroll → reel time (holds where the reel paused are shortened) ---------- */
-const MAP_S=[0,2.5,3.0,10.5,11.1,18.0], MAP_T=[3.2,5.7,7.0,14.5,15.7,22.6];
-const END=MAP_S[MAP_S.length-1];
-function storyToTau(s){ for(let i=0;i<MAP_S.length-1;i++){ if(s<=MAP_S[i+1]) return lerp(MAP_T[i],MAP_T[i+1],(s-MAP_S[i])/(MAP_S[i+1]-MAP_S[i])); } return MAP_T[MAP_T.length-1]; }
-let K=1;
-const track_el=$('#track');
-function sizeTrack(){K=innerHeight*0.22; track_el.style.height=(END*K+innerHeight)+'px';}
-sizeTrack();
-
-/* ---------- text scramble (reel: glyphs resolve left to right, ~0.028 s per glyph) ---------- */
-const GL='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-function scrambler(el, lineDelays){
-  const lines=el.dataset.lines?el.dataset.lines.split('|'):[el.dataset.scr];
-  const spans=el.dataset.lines?[...el.querySelectorAll('.ln')]:[el.querySelector('span')];
-  let start=null;
-  return {
-    reset(){start=null; spans.forEach(s=>s.textContent=''); el.style.opacity=0;},
-    play(now){start=now; el.style.opacity=1;},
-    done(){start=-1e9; el.style.opacity=1; spans.forEach((s,i)=>s.textContent=lines[i]);},
-    tick(now){
-      if(start===null) return;
-      const t=(now-start)/1000;
-      spans.forEach((sp,i)=>{
-        const txt=lines[i], lt=t-(lineDelays[i]||0), dur=0.028*txt.length;
-        if(lt<0){ if(sp.textContent) sp.textContent=''; return;}
-        const resolved=Math.floor(clamp(lt/dur)*txt.length*1.0001);
-        if(resolved>=txt.length){ if(sp.textContent!==txt) sp.textContent=txt; return; }
-        const seed=Math.floor(t*30); let tail='';
-        for(let k=resolved;k<txt.length;k++){const c=txt[k]; tail+= c===' '?' ':GL[(k*7+seed*13+i*3)%GL.length];}
-        sp.innerHTML=txt.slice(0,resolved).replace(/&/g,'&amp;')+'<span class="sc">'+tail+'</span>';
-      });
-    }
-  };
-}
-const heroH=scrambler($('#hero .h'),[0,0.27]), heroE=scrambler($('#hero .eyebrow'),[0]);
-const bH=scrambler($('#secB .h'),[0,0.27]), bE=scrambler($('#secB .eyebrow'),[0]);
-const cH=scrambler($('#secC .h'),[0,0.27]), cE=scrambler($('#secC .eyebrow'),[0]);
-const rH=scrambler($('#revWrap .h'),[0,0.27]), rE=scrambler($('#revWrap .eyebrow'),[0]);
-[heroH,heroE,bH,bE,cH,cE,rH,rE].forEach(s=>s.reset());
-const heroP=$('#hero .p'), pri=$('#hero .pri'), brandEl=$('#hero .brand'), bP=$('#secB .p');
-
-/* ---------- 4x4 matrices (column major) ---------- */
-const M={
-  persp(f,a,n,fa){const t=1/Math.tan(f/2);return [t/a,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0];},
-  mul(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;},
-  tr(x,y,z){return [1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1];},
-  rx(a){const c=Math.cos(a),s=Math.sin(a);return [1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1];},
-  ry(a){const c=Math.cos(a),s=Math.sin(a);return [c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1];},
-  rz(a){const c=Math.cos(a),s=Math.sin(a);return [c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1];},
-  sc(k){return [k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1];},
-  chain(...ms){return ms.reduce((a,b)=>M.mul(a,b));}
-};
-const CAMZ=6, FOV=30*Math.PI/180, HH=CAMZ*Math.tan(FOV/2);
-let HW=HH;
-const wx=sx=>(sx-0.5)*2*HW, wy=sy=>(0.5-sy)*2*HH;
-
-/* ---------- WebGL ---------- */
-const cv=$('#gl');
-const gl=cv.getContext('webgl2',{antialias:false,alpha:false,premultipliedAlpha:false});
-let DPR=1,W=1,H=1;
-const hasFloat=gl&&gl.getExtension('EXT_color_buffer_float');
-
-/* one strand function for every shape; strands are 3D curves seen through a perspective camera */
-const STRAND=`
-uniform mat4 uVP, uM; uniform int uMode; uniform vec4 uP0,uP1,uP2; uniform float uRev, uTime;
-#define PI 3.14159265
-const vec3 KQ[16]=vec3[16](vec3(-3.802,-1.325,0.000),vec3(-1.807,-0.553,0.212),vec3(-1.193,-0.287,0.113),vec3(-0.836,-0.349,-0.151),vec3(-0.457,-0.690,-0.194),vec3(-0.100,-0.182,0.047),vec3(0.425,0.433,0.220),vec3(0.879,0.944,0.070),vec3(1.303,0.811,-0.182),vec3(1.404,0.223,-0.168),vec3(1.129,-0.416,0.092),vec3(0.542,-0.785,0.217),vec3(-0.033,-0.823,0.024),vec3(0.255,-0.618,-0.204),vec3(1.272,-0.402,-0.133),vec3(4.098,0.167,0.133));
-vec3 squig(float u){
-  float t=clamp(u,0.,1.)*15.; int i=int(min(floor(t),14.)); float f=t-float(i);
-  vec3 p0=KQ[max(i-1,0)], p1=KQ[i], p2=KQ[i+1], p3=KQ[min(i+2,15)];
-  return 0.5*((2.*p1)+(-p0+p2)*f+(2.*p0-5.*p1+4.*p2-p3)*f*f+(-p0+3.*p1-3.*p2+p3)*f*f*f);
-}
-vec3 SP(float u, vec4 s1, vec4 s2){
-  float phi=s2.z*2.*PI;
-  if(uMode==0){
-    // FAN, axis +x from the origin. A strand leaves along the axis (after an optional shared stem),
-    // bends early towards its own angle, then flows on in a long soft curve with a gentle wave.
-    // Growth = the strand gets longer (arc length is revealed), never a scale-up.
-    float L=uP0.x, spr=uP0.y, droop=uP0.z, zs=uP0.w;
-    float stem0=uP1.z, kb=uP2.x>0.?uP2.x:1.;
-    float lf=stem0+(1.-stem0)*mix(0.5,1.0,s2.x);
-    float S=min(u*lf, uRev);                       // arc length shown so far (0..1 of L)
-    float stem=uP1.z;
-    float th0=s1.x*spr;
-    float s0=uP1.x*kb*mix(0.7,1.35,fract(s2.y*3.1));
-    float wav=uP1.y*(0.4+abs(s1.x));
-    vec2 p=vec2(0.); float ds=S/20.;
-    for(int i=0;i<20;i++){
-      float s=(float(i)+0.5)*ds; float sb=max(s-stem,0.);
-      float sn=sb/kb; float fr=mix(1.6,3.6,fract(s2.w*1.71))*(1.+uP2.y); float sp=0.35+0.55*fract(s2.x*9.13);
-      float th=th0*mix(1.-exp(-sb/s0),1.-exp(-pow(sb/s0,2.)),uP1.w)
-        + uP1.w*(1.-uP2.z)*th0*0.55*fract(s1.w*5.3+0.2)*sn
-        + (wav+uP1.w*mix(0.06,0.2,fract(s2.y*7.1)))*sin(sn*fr+s2.w-uTime*sp*1.4)*smoothstep(0.,0.35,sn)
-        - droop/kb*sb*(0.6+0.8*s2.y)*smoothstep(0.,0.1*kb,sb);
-      if(droop>0.) th=max(th,-1.62);
-      p+=vec2(cos(th),sin(th))*ds;
-    }
-    p*=L;
-    float az=(s2.z-0.5)*1.4;
-    vec3 q=vec3(p.x, p.y*cos(az), p.y*sin(az)*zs);
-    q.z+=step(0.965,s1.y)*1.7*smoothstep(0.,0.3,S);   // a few strands pass close to the lens (soft, out of focus)
-    return q;
-  } else if(uMode==1){     // HYPER: straight strands between two rings (beam → twisted bundle → hourglass)
-    float X=uP0.x, R=uP0.y*(1.+uP0.w*(s2.x-0.5)), D=uP0.z;
-    float ph=mix((floor(s2.z*72.)+0.5)/72.*2.*PI, phi, uP2.x);
-    vec3 A=vec3(-X, R*cos(ph), R*sin(ph));
-    vec3 B=vec3( X, R*cos(ph+D), R*sin(ph+D));
-    vec3 p=mix(A,B,u);
-    // HORN: line from the anchor (u=1 end), through a node, then a brush that opens softly
-    float w=1.-u, st=uP2.y;
-    float t=clamp((w-st)/(1.-st),0.,1.);
-    float rr=uP2.z*pow(t,1.15)*sqrt(s1.x)*(0.7+0.5*s2.x);
-    float ah=phi+0.5*t;
-    vec3 h=vec3(mix(X,-X,w), rr*cos(ah)+uP2.w*t*t*(s2.x-0.3), rr*sin(ah)*0.45);
-    p=mix(p,h,uP2.x);
-    vec3 q=squig(u)*vec3(-1.,-1.,1.)*uP1.w + vec3(0., uP1.y*cos(phi), uP1.y*sin(phi));
-    return mix(p,q,uP1.x);
-  } else {                 // IRIS: radial fibres on a shallow cone, facing the camera
-    float r0=uP0.x, r1=uP0.y*(0.86+0.24*s2.x);
-    float r=mix(r0,r1,u);
-    float a=phi+uP0.w*u*s1.x;
-    return vec3(cos(a)*r, sin(a)*r, -uP0.z*(r-r0));
-  }
-}`;
-const VS_STRAND=`#version 300 es
-precision highp float;
-in vec2 aB; in vec4 aS1; in vec4 aS2;
-${STRAND}
-uniform vec2 uRes; uniform float uDpr, uFill, uAlpha, uWidth, uFocus, uDof, uRevFrom;
-uniform vec4 uCut;   // x: screen x of the cut edge, y: 1 = keep the right side, z: alpha beyond the edge, w: edge glow
-uniform vec3 uHi,uMid,uDeep;
-out vec3 vCol; out float vA; out float vX; out float vCore;
-vec2 scr(vec4 c){ return c.xy/c.w*0.5*uRes; }
-void main(){
-  float u=aB.x; float e=0.006;
-  vec4 c0=uVP*uM*vec4(SP(u,aS1,aS2),1.);
-  vec4 ca=uVP*uM*vec4(SP(max(u-e,0.),aS1,aS2),1.);
-  vec4 cb=uVP*uM*vec4(SP(min(u+e,1.),aS1,aS2),1.);
-  if(c0.w<0.08){ gl_Position=vec4(2.,2.,2.,1.); vA=0.; return; }
-  vec2 s0=scr(c0), sa=scr(ca), sb=scr(cb);
-  vec2 dir=sb-sa; dir=length(dir)>1e-4?normalize(dir):vec2(1.,0.);
-  vec2 n=vec2(-dir.y,dir.x);
-  float persp=${CAMZ.toFixed(1)}/c0.w;
-  float base=uWidth*uDpr*persp*(0.55+0.9*aS1.y);
-  float coc=abs(c0.w-uFocus)*uDof*uDpr;
-  float wpx=base+coc;
-  vec2 sp=s0+n*aB.y*(wpx*0.5+uDpr*0.9);
-  gl_Position=vec4(sp/(0.5*uRes)*c0.w, c0.z, c0.w);
-  // visibility
-  float vis=uAlpha*step(aS1.w,uFill);
-  if(uMode==0){
-    float kb=uP2.x>0.?uP2.x:1.;
-    float lfv=uP1.z+(1.-uP1.z)*mix(0.5,1.0,aS2.x), S=u*lfv;
-    vis*=1.-smoothstep(uRev-0.06*kb,uRev+0.0001,S);
-    float ub=clamp((S-uP1.z)/(1.-uP1.z),0.,1.);
-    vis*=1.-smoothstep(0.55,1.0,ub)*0.9;
-    vis*= uP1.z>0. ? mix(0.012,1.,smoothstep(uP1.z,uP1.z+0.3*kb,S)) : mix(0.1,1.,smoothstep(0.,0.35,S));
-  } else {
-    float along = uRevFrom>0.5 ? 1.-u : u;
-    vis*=1.-smoothstep(uRev-0.04,uRev,along);
-    if(uMode==1){ float w=1.-u; vis*=mix(1.,mix(0.02,1.,smoothstep(uP2.y,uP2.y+0.05,w)),uP2.x); }
-  }
-  vis*=clamp(base/wpx,0.,1.)*(0.3+0.9*aS1.z*aS1.z);
-  float xs=s0.x/uRes.x+0.5;
-  float side = uCut.y>0.5 ? xs-uCut.x : uCut.x-xs;
-  float roff=uMode==0?(fract(aS2.w*3.71+aS1.w*1.3)-0.3)*0.035:0.;
-  float beyond=1.-smoothstep(-0.022,0.006,side+roff);
-  vis*=mix(1.,uCut.z,beyond);
-  float edge=exp(-pow(side*uRes.x/(10.*uDpr),2.))*uCut.w;
-  // colour
-  vec3 col;
-  if(uMode==0){ float m=abs(aS1.x)*0.9+u*0.45; col=mix(uHi,uMid,smoothstep(0.05,0.55,m)); col=mix(col,uDeep,smoothstep(0.55,1.25,m)); }
-  else if(uMode==1){ float m=abs(u-0.5)*2.; col=mix(uHi,uMid,smoothstep(0.,0.6,m)); col=mix(col, mix(uDeep,uMid*1.1,aS2.w/6.283), smoothstep(0.55,1.,m));
-    col=mix(col, mix(uDeep*1.3,uHi,step(0.7,fract(aS1.w*7.7))), 0.35*fract(aS1.w*3.3)*(1.-uP1.x));
-    float ph=aS2.z*6.2832; float rim=pow(abs(cos(ph)),2.);
-    vec3 tc=mix(mix(uHi,uMid,0.5+0.25*sin(u*5.)), mix(uMid,uDeep*1.3,0.5+0.5*sin(u*7.+1.)), rim);
-    col=mix(col,tc,uP1.x); vis*=mix(1.,mix(1.5,0.12,rim),uP1.x); }
-  else { col=mix(uHi,uMid,smoothstep(0.,0.45,u)); col=mix(col,uDeep,smoothstep(0.4,1.,u)); vis*=mix(1.1,0.7,u)*smoothstep(0.,0.08,u); }
-  col+=uHi*edge*0.35;
-  vCol=col; vA=vis; vX=aB.y; vCore=clamp(base/3.,0.,1.);
-}`;
-const FS_STRAND=`#version 300 es
-precision highp float;
-in vec3 vCol; in float vA; in float vX; in float vCore; out vec4 o;
-void main(){ float prof=exp(-vX*vX*2.4); float hl=exp(-vX*vX*14.)*vCore*0.6; float a=(prof+hl)*vA; o=vec4(vCol*a,a); }`;
-const VS_BEAD=`#version 300 es
-precision highp float;
-in vec4 aS1; in vec4 aS2; in vec2 aBd;
-${STRAND}
-uniform vec2 uRes; uniform float uDpr, uAlpha; uniform vec4 uCut;
-out float vA;
-void main(){
-  float u=aBd.x;
-  if(uMode==0 && uCut.w>0.001 && aBd.y<0.45){
-    float wx0=uCut.x-(fract(aS2.w*3.71+aS1.w*1.3)-0.3)*0.035-0.008;
-    float up=0., xp=2., uc=-1.;
-    for(int i=1;i<=28;i++){ float uu=float(i)/28.; vec4 cc=uVP*uM*vec4(SP(uu,aS1,aS2),1.);
-      if(cc.w<0.08){ up=uu; continue; }
-      float xx=cc.x/cc.w*0.5+0.5;
-      if(xx<wx0 && xp<1.9){ uc=mix(up,uu,clamp((xp-wx0)/max(xp-xx,1e-4),0.,1.)); break; }
-      up=uu; xp=xx; }
-    if(uc<0.){ gl_Position=vec4(2.,2.,2.,1.); vA=0.; return; }
-    vec4 cw=uVP*uM*vec4(SP(uc,aS1,aS2),1.);
-    float r1=fract(aS2.w*7.31+aBd.y*3.7), r2=fract(aS2.w*13.7+aBd.x*5.3);
-    cw.x+=(r1-0.5)*0.006*2.*cw.w;
-    vA=uAlpha*uCut.w*mix(0.7,1.9,r2)*(0.55+0.45*aS1.z);
-    float wsz=min(uRes.x,uRes.y*1.6)/(1440.*uDpr);
-    gl_PointSize=min((3.0+r2*r2*10.)*(${CAMZ.toFixed(1)}/cw.w)*mix(0.6,1.,clamp(wsz,0.,1.)),13.)*uDpr;
-    vA*=mix(0.55,1.,clamp(wsz*1.6,0.,1.));
-    if(r1>0.93){ gl_PointSize=min(gl_PointSize*7.,110.*uDpr); vA*=0.16; }
-    gl_Position=cw; return;
-  }
-  vec4 c=uVP*uM*vec4(SP(u,aS1,aS2),1.);
-  if(c.w<0.08){gl_Position=vec4(2.,2.,2.,1.);vA=0.;return;}
-  float xs=c.x/c.w*0.5+0.5;
-  float side = uCut.y>0.5 ? xs-uCut.x : uCut.x-xs;
-  float vis=uAlpha*smoothstep(-0.002,0.01,side);
-  float edge=exp(-pow(side*uRes.x/(16.*uDpr),2.));
-  vis*=mix(0.35,1.6,edge)*(1.-smoothstep(uRev-0.04,uRev,u))*smoothstep(0.2,0.45,u);
-  vA=vis; gl_PointSize=(1.4+aBd.y*2.4)*uDpr*(${CAMZ.toFixed(1)}/c.w);
-  gl_Position=c;
-}`;
-const FS_BEAD=`#version 300 es
-precision highp float; in float vA; out vec4 o; uniform vec3 uHi;
-void main(){ vec2 d=gl_PointCoord-0.5; float a=smoothstep(0.5,0.0,length(d))*vA; o=vec4(uHi*a*1.8,a); }`;
-const VS_BOKEH=`#version 300 es
-precision highp float;
-in vec4 aP; uniform vec2 uRes; uniform float uTime, uAlpha, uDpr, uShift;
-out float vA;
-void main(){
-  float sp=0.35+aP.w;
-  vec2 p=vec2(fract(aP.x - uTime*0.012*sp - uShift*0.05*sp), fract(aP.y + sin(uTime*0.3+aP.w*9.)*0.01 - uShift*0.03*sp));
-  vA=uAlpha*(0.3+0.7*aP.w);
-  gl_PointSize=(10.+aP.z*aP.z*150.)*uDpr*uRes.y/(900.*uDpr);
-  gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);
-}`;
-const FS_BOKEH=`#version 300 es
-precision highp float; in float vA; out vec4 o; uniform vec3 uMid;
-void main(){ float d=length(gl_PointCoord-0.5)*2.; float a=(smoothstep(1.,0.55,d)*0.5+smoothstep(1.,0.85,d)*0.2)*vA*0.42; o=vec4(uMid*a,a);}`;
-const VS_Q=`#version 300 es
-in vec2 aQ; out vec2 vUv; void main(){vUv=aQ*0.5+0.5; gl_Position=vec4(aQ,0.,1.);}`;
-const FS_BLUR=`#version 300 es
-precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uT; uniform vec2 uD;
-void main(){ vec4 c=texture(uT,vUv)*0.227027;
-  c+=(texture(uT,vUv+uD*1.3846)+texture(uT,vUv-uD*1.3846))*0.316216;
-  c+=(texture(uT,vUv+uD*3.2308)+texture(uT,vUv-uD*3.2308))*0.070270; o=c; }`;
-const FS_COMP=`#version 300 es
-precision highp float; in vec2 vUv; out vec4 o;
-uniform sampler2D uS,uB1,uB2; uniform vec3 uBg,uHi; uniform vec4 uGlow, uGlow2; uniform vec2 uRes;
-void main(){
-  vec3 s=texture(uS,vUv).rgb, b1=texture(uB1,vUv).rgb, b2=texture(uB2,vUv).rgb;
-  vec3 c=s+b1*0.26+b2*0.34;
-  vec2 px=vec2(vUv.x,1.-vUv.y)*uRes;
-  float d=length(px-uGlow.xy)/(uGlow.w*uRes.y+1.);
-  c+=uHi*(exp(-d*d)*0.9+exp(-d*d*0.08)*0.08)*uGlow.z;
-  float d2=length(px-uGlow2.xy)/(uGlow2.w*uRes.y+1.);
-  c+=uHi*(exp(-d2*d2)*0.9+exp(-d2*d2*0.08)*0.08)*uGlow2.z;
-  c=vec3(1.)-exp(-c*0.95);
-  o=vec4(uBg+c*(1.-uBg),1.);
-}`;
-function shd(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s;}
-function prog(v,f){const p=gl.createProgram();gl.attachShader(p,shd(gl.VERTEX_SHADER,v));gl.attachShader(p,shd(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(p,0,'aQ');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);p.u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);p.u[a.name]=gl.getUniformLocation(p,a.name);}return p;}
-
-let pS,pB,pK,pBl,pC,vaoK,vaoQ;
-const SEG=96;
-const rndF=seed=>{let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}};
-function buf(data,loc,size,div){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);if(loc<0)return;gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);if(div)gl.vertexAttribDivisor(loc,div);}
-/* a strand set: seeds + strand VAO + bead VAO */
-function makeSet(n,seed,kfn,nb){
-  const rnd=rndF(seed), randn=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2831853*v);};
-  const s1=new Float32Array(n*4), s2=new Float32Array(n*4);
-  for(let i=0;i<n;i++){ s1.set([kfn(rnd,randn), rnd(), rnd(), rnd()],i*4); s2.set([rnd(), 0.8+rnd()*0.45, rnd(), rnd()*6.2832],i*4); }
-  const base=new Float32Array((SEG+1)*4); for(let i=0;i<=SEG;i++) base.set([i/SEG,-1,i/SEG,1],i*4);
-  const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
-  buf(base,gl.getAttribLocation(pS,'aB'),2,0); buf(s1,gl.getAttribLocation(pS,'aS1'),4,1); buf(s2,gl.getAttribLocation(pS,'aS2'),4,1);
-  let vaoB=null;
-  if(nb){
-    const b1=new Float32Array(nb*4),b2=new Float32Array(nb*4),bd=new Float32Array(nb*2);
-    for(let i=0;i<nb;i++){const k=Math.floor(rnd()*n); b1.set(s1.subarray(k*4,k*4+4),i*4); b2.set(s2.subarray(k*4,k*4+4),i*4); bd.set([0.15+0.85*Math.pow(rnd(),0.6),rnd()],i*2);}
-    vaoB=gl.createVertexArray(); gl.bindVertexArray(vaoB);
-    buf(b1,gl.getAttribLocation(pB,'aS1'),4,1); buf(b2,gl.getAttribLocation(pB,'aS2'),4,1); buf(bd,gl.getAttribLocation(pB,'aBd'),2,1);
-  }
-  gl.bindVertexArray(null);
-  return {n,vao,vaoB,nb};
-}
-let FAN_A,FAN_B,HYP,IRIS,gTime=0;
-function initGL(){
-  pS=prog(VS_STRAND,FS_STRAND); pB=prog(VS_BEAD,FS_BEAD); pK=prog(VS_BOKEH,FS_BOKEH); pBl=prog(VS_Q,FS_BLUR); pC=prog(VS_Q,FS_COMP);
-  const fanK=(r,rn)=>clamp(r()<0.7?Math.round(rn()*2.4)/2.4*0.42+rn()*0.04:rn()*0.4,-1.25,1.25);
-  const heroK=(r,rn)=>{const sg=r()<0.5?-1:1;let a=Math.pow(r(),0.55);if(r()<0.55)a=Math.round(a*7)/7+rn()*0.03;return clamp(sg*(0.04+0.7*a),-0.8,0.8);};
-  FAN_A=makeSet(300,11,heroK,700);
-  FAN_B=makeSet(460,23,(r,rn)=>{const sg=r()<0.5?-1:1;return sg*(0.03+0.72*Math.pow(r(),0.85));},260);
-  HYP=makeSet(250,37,(r)=>r(),0);
-  IRIS=makeSet(720,51,(r,rn)=>rn()*0.5,0);
-  const NK=30, kp=new Float32Array(NK*4), rnd=rndF(77); for(let i=0;i<NK;i++)kp.set([rnd(),rnd(),rnd(),rnd()],i*4);
-  vaoK=gl.createVertexArray(); gl.bindVertexArray(vaoK); buf(kp,gl.getAttribLocation(pK,'aP'),4,1); vaoK.n=NK;
-  vaoQ=gl.createVertexArray(); gl.bindVertexArray(vaoQ); buf(new Float32Array([-1,-1,1,-1,-1,1,1,1]),0,2,0);
-  gl.bindVertexArray(null);
-}
-let fS,fA,fB,fC,fD;
-function mkFbo(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
-  gl.texImage2D(gl.TEXTURE_2D,0,hasFloat?gl.RGBA16F:gl.RGBA8,w,h,0,gl.RGBA,hasFloat?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{f,t,w,h};}
-function resize(){
-  DPR=Math.min(devicePixelRatio||1,1.6);
-  W=Math.round(innerWidth*DPR); H=Math.round(innerHeight*DPR);
-  cv.width=W; cv.height=H; HW=HH*innerWidth/innerHeight;
-  if(!gl) return;
-  fS=mkFbo(W,H); fA=mkFbo(W>>2,H>>2); fB=mkFbo(W>>2,H>>2); fC=mkFbo(W>>3,H>>3); fD=mkFbo(W>>3,H>>3);
-}
-const HEX=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
-const lin=c=>c.map(v=>Math.pow(v,2.0));
-const C_HI=lin(HEX('#f7e6c4')),C_MID=lin(HEX('#e7bd64')),C_DEEP=lin(HEX('#a56e36')),C_BG=HEX('#0e0904');
-
-/* ---------- the scene, keyed to the reel's timeline (mirrored: the reel's left is our right) ---------- */
-const portrait=()=>innerWidth/innerHeight<1||innerWidth<=820;
-const TR={
-  // hero fan: the camera moves into it, the strand ends form the edge, then that curtain slides away
-  aGrow: track([[0.2,0],[0.4,0.26],[0.6,0.43],[1.0,0.72],[1.5,0.9],[2.1,1]]),
-  aCut:  track([[3.2,0.47],[3.6,0.48],[4.6,0.53],[7.0,0.55],[8.6,0.47],[9.2,0.48],[9.6,0.55]]),
-  aBeyond: track([[3.2,0.3],[3.45,0.06],[3.7,0]]),
-  aDolly:track([[3.2,0],[3.6,0.5],[4.0,2.4],[4.4,3.2],[5.4,3.5]]),
-  aYaw:  track([[3.2,0],[4.6,0.18],[8.6,0.3]]),
-  aShift:track([[9.2,0],[9.6,0.03],[10.2,0.08],[11.5,0.35]]),
-  aAlpha:track([[10.2,1],[11.6,0]]),
-  w2X:   track([[8.5,0.38],[9.1,0.49],[9.25,0.52],[9.8,0.58],[10.5,0.62],[11.5,0.7]]),
-  aOx:   track([[7.0,0],[9.2,0]]),
-  // node fan: one line grows out of the curtain edge, passes a node, splits into a brush that lengthens and droops,
-  // then the camera swings and the brush opens up and down while the node slides to the edge
-  nX:    track([[4.6,0.545],[5.3,0.565],[7.0,0.6],[7.4,0.65],[7.8,0.73],[8.2,0.79],[8.6,0.86],[8.9,0.92],[9.2,0.98],[9.6,1.08]]),
-  nY:    track([[4.6,0.49],[8.2,0.5],[8.6,0.42],[8.9,0.33],[9.2,0.25],[9.6,0.18]]),
-  bTip:  track([[4.15,0],[4.4,0.6],[4.6,1]]),
-  bRev:  track([[4.6,0],[4.7,0.2],[4.85,0.38],[5.0,0.52],[5.2,0.68],[5.5,0.86],[5.9,1]]),
-  bLen:  track([[4.6,1.3],[7.0,1.3],[7.8,1.12],[8.2,1.15],[9.2,1.3]]),
-  bSpr:  track([[4.6,1.0],[7.0,1.1],[7.8,1.8],[8.2,2.2],[9.2,2.2]]),
-  bDroop:track([[4.6,2.2],[7.0,2.0],[7.6,0.9],[8.2,0.2],[9.2,0.1]]),
-  bAlpha:track([[9.2,1],[10.5,0.6],[11.6,0]]),
-  // beam: line + node + brush that grows long and widens, rotates, twists into the hourglass, collapses, loops
-  cRev:  track([[9.0,0],[9.3,0.2],[9.6,0.45],[10.0,0.8],[10.4,1]]),
-  cHorn: track([[13.0,1],[13.7,0]]),
-  cRb:   track([[9.0,0.04],[9.6,0.16],[10.0,0.38],[11.0,0.4],[11.6,0.25],[12.0,0.1],[13.1,0.09]]),
-  cAx:   track([[9.0,0.52],[9.8,0.58],[10.5,0.62],[11.0,0.66],[12.0,0.5]]),
-  cAy:   track([[9.0,0.5],[11.0,0.5],[12.0,0.5],[15.7,0.47],[16.0,0.5]]),
-  cOff:  track([[9.0,1],[11.0,1],[12.0,0]]),
-  cRoll: track([[9.0,0],[10.0,-0.04],[11.5,-0.17],[12.0,-0.35],[12.4,-0.52],[12.8,-0.7],[13.1,-1.15],[13.4,-1.8],[13.7,-2.62],[14.0,-3.1],[14.5,-3.1416],[15.7,-3.1416],[16.0,-3.33]]),
-  cYaw:  track([[9.0,0.2],[11.0,0.5],[12.0,0.3],[13.4,0.45],[14.0,0.12],[15.7,0.1],[16.0,0.2]]),
-  cR:    track([[9.0,0.3],[13.0,0.3],[13.4,0.62],[13.7,1.0],[14.0,1.2],[14.5,1.35],[15.7,1.35],[16.0,0.03]]),
-  cD:    track([[9.0,0.3],[13.0,0.6],[13.7,2.4],[14.0,2.75],[16.0,2.75]]),
-  cW:    track([[9.0,0.9],[11.0,1.2],[12.0,1.0],[13.1,1.0],[13.7,2.4],[14.0,3.6],[15.7,3.6],[16.0,2.0],[16.4,3.4]]),
-  cSq:   track([[16.0,0],[16.4,1]]),
-  cSqS:  track([[16.0,0.7],[16.4,0.82],[16.8,0.98],[17.2,1.08],[17.6,1.22],[18.0,1.5],[18.4,1.9]]),
-  cSqZ:  track([[16.4,0],[16.8,0.6],[17.2,0.9],[17.6,1.4],[18.0,3.0],[18.4,4.4]]),
-  cSqX:  track([[17.4,0],[18.0,0.6],[18.4,0.7]]),
-  cSqY:  track([[17.3,0],[17.6,0.04],[18.0,-0.12],[18.4,0.2]]),
-  cSqRx: track([[16.0,0],[16.8,0.25],[17.6,0.38],[18.0,0.75],[18.4,0.9]]),
-  cAlpha:track([[8.95,0],[9.0,1],[18.2,1],[18.6,0]]),
-  // ring → iris
-  dAlpha:track([[18.55,0],[18.8,1]]),
-  dR0:   track([[18.6,0.03],[18.8,0.04],[19.2,0.09],[19.6,0.16],[20.2,0.32]]),
-  dR1:   track([[18.6,0.05],[18.8,0.09],[19.2,0.19],[19.6,0.45],[20.2,0.95]]),
-  dY:    track([[18.6,0.5],[19.2,0.5],[19.6,0.47],[20.2,0.4]]),
-  dTilt: track([[18.6,0.8],[19.6,0.75],[20.2,0.5]])
-};
-// fan origin on screen; the reel is mirrored, so the fan's +x points left
-function fanM(ox,oy,ang,yaw,z){
-  return M.chain(M.tr(wx(ox),wy(oy),z), [-1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1], M.rz(ang), M.ry(yaw));
-}
-function scene(tau,introT){
-  const P=portrait(); const out=[];
-  const grow = RM?1:TR.aGrow(introT);           // strands lengthen from the edge, reel f6–f40
-  const fill = RM?1:lerp(0.3,1,eo(clamp((introT-0.3)/1.7)));
-  const settle = RM?1:seg(introT,1.9,3.0);                 // reel 2.0–3.0 s: far part dims behind a soft edge
-  let glow=[0,0,0,0.02], glow2=[0,0,0,0.02];
-  // ---- hero fan
-  if(tau<11.6){
-    const beyond = tau<=3.2 ? lerp(1,0.3,settle) : TR.aBeyond(tau);
-    const sh=TR.aShift(tau);
-    const cutX = (tau<=3.2 ? 0.47 : TR.aCut(tau)) + sh;
-    const oy=(P?0.36:0.55)+0.25*seg(tau,3.4,4.4)*(1-seg(tau,7.0,8.4));
-    out.push({set:FAN_A,mode:0,M:fanM(1.0+sh+TR.aOx(tau),oy,0,TR.aYaw(tau),TR.aDolly(tau)),
-      p0:[2.1*HW*(P?1.5:1),(P?2.0:2.05)*lerp(1,0.38,seg(tau,7.0,8.4)),0.35*seg(tau,3.4,4.4)*(1-seg(tau,7.0,8.4)),0.45],p1:[0.3,0.012+0.22*seg(tau,3.4,4.4)-0.17*seg(tau,7.0,8.4),0,1],p2:[0,2.2*seg(tau,3.4,4.4)-1.6*seg(tau,7.0,8.4),0,0],rev:grow,fill:fill*lerp(1,0.3,seg(tau,7.0,8.0)),alpha:TR.aAlpha(tau)*lerp(1,0.8,seg(tau,3.4,4.2))*lerp(1,0.75,seg(tau,7.0,8.0)),focus:CAMZ-TR.aDolly(tau)*0.9,
-      cut:[cutX,1,beyond,tau>3.2?seg(tau,3.2,3.4)*(1-seg(tau,7.2,8.2)):settle*0.6],width:2.1,beads:tau>3.2?0.9:settle*0.6});
-  }
-  // ---- node fan (line → node → brush)
-  if(tau>4.1&&tau<11.7){
-    const L=TR.bLen(tau)*HW*(P?1.5:1);
-    const nx=TR.nX(tau), ny=P?lerp(0.42,TR.nY(tau),seg(tau,8.2,9.2)):TR.nY(tau);
-    const ox=Math.max(1.06,nx+0.03), stemW=(ox-nx)*2*HW, Lt=L+stemW, st=stemW/Lt;
-    out.push({set:FAN_B,mode:0,M:fanM(ox,ny,0,0.15*seg(tau,5.2,7.0),0),
-      p0:[Lt,TR.bSpr(tau)*(P?0.85:1),TR.bDroop(tau),0.55],p1:[0.3,0.03,st,1],p2:[L/Lt,0,0.85*seg(tau,7.2,8.2),0],
-      rev:st*TR.bTip(tau)+(1-st)*TR.bRev(tau),fill:lerp(0.55,0.9,seg(tau,7.0,8.2)),alpha:TR.bAlpha(tau)*lerp(0.75,0.8,seg(tau,7.0,8.0)),
-      cut:tau>8.45?[TR.w2X(tau),1,1-seg(tau,8.5,9.05),seg(tau,8.55,9.0)*(1-seg(tau,10.4,11.2))]:[-1,1,1,0],width:lerp(2.8,1.9,seg(tau,7.0,8.2)),beads:tau>8.45?0.9:0.6,focus:CAMZ+2.8*(1-seg(tau,7.0,8.0))});
-    glow=[(nx+0.06)*W, ny*H, 0.5*seg(TR.bTip(tau),0.85,1)*TR.bAlpha(tau), 0.012];
-  }
-  // ---- beam / hourglass / tube
-  if(tau>=9.0&&tau<18.6){
-    const X=2*HW*(tau>13.4?lerp(0.62,0.56,seg(tau,13.4,14.0)):0.62)*(P?1.3:1);
-    const roll=TR.cRoll(tau), off=TR.cOff(tau)*X;
-    const axs=TR.cAx(tau), ays=P&&tau>12?0.44:TR.cAy(tau);
-    const ax=wx(axs), ay=wy(ays);
-    const sq=TR.cSq(tau), horn=TR.cHorn(tau), stem=0.12;
-    let Mx=M.chain(M.tr(ax,ay,0),M.rz(roll),M.tr(-off,0,0),M.ry(TR.cYaw(tau)));
-    if(sq>0){ const s=TR.cSqS(tau)*(P?0.75:1); Mx=M.chain(M.tr(lerp(ax,0,sq)+TR.cSqX(tau),lerp(ay,0,sq)+TR.cSqY(tau),TR.cSqZ(tau)),M.rz(lerp(roll,-0.25-Math.PI,sq)),M.rx(TR.cSqRx(tau)),M.sc(lerp(1,s,sq))); }
-    const Reff=lerp(TR.cR(tau),TR.cRb(tau),horn);
-    out.push({set:HYP,mode:1,M:Mx,p0:[X*(sq>0?lerp(1,1/Math.max(TR.cSqS(tau),1),sq):1),TR.cR(tau)*(P?0.75:1),TR.cD(tau),0.3*horn],p1:[sq,lerp(0.045,0.05,sq),0,1],
-      p2:[horn,stem,TR.cRb(tau)*(P?0.75:1),0.06],
-      rev:TR.cRev(tau),revFrom:1,fill:1,alpha:TR.cAlpha(tau)*(Reff<0.5?lerp(0.25,0.85,clamp(Reff/0.45)):lerp(0.85,0.45,clamp((Reff-0.5)/0.8)))*lerp(lerp(0.42,1,horn),0.3,sq),cut:[-1,1,1,0],width:TR.cW(tau)*lerp(lerp(3.8,0.8,horn),1.9,sq),beads:0,focus:CAMZ+9*seg(tau,12.7,13.2)*(1-seg(tau,13.5,13.9))});
-    if(tau<12){ const nxs=axs-stem*2*X/(2*HW); glow2=[nxs*W, ays*H, 0.5*seg(TR.cRev(tau),0.08,0.16)*(1-seg(tau,10.6,11.6)), 0.012]; }
-  }
-  // ---- iris
-  if(tau>=18.5){
-    const r1=TR.dR1(tau)*(P?0.62:1);
-    out.push({set:IRIS,mode:2,M:M.chain(M.tr(0,wy(P?lerp(0.5,0.24,seg(tau,19.2,20.2)):TR.dY(tau)),0),M.rx(TR.dTilt(tau))),
-      p0:[TR.dR0(tau)*(P?0.62:1),r1,0.25,0.4],p1:[0,0,0,0],rev:1,fill:lerp(0.45,1,seg(tau,19.2,20.2)),alpha:TR.dAlpha(tau),cut:[-1,1,1,0],width:1.6,beads:0});
-  }
-  return {objs:out, glow, glow2, bokeh:(RM?1:seg(introT,0.9,1.8))*(1-seg(tau,3.3,4.6))};
-}
-
-/* ---------- draw ---------- */
-let VP=null;
-function setCommon(p,o){
-  gl.uniformMatrix4fv(p.u.uVP,false,VP); gl.uniformMatrix4fv(p.u.uM,false,o.M);
-  gl.uniform1i(p.u.uMode,o.mode); gl.uniform4fv(p.u.uP0,o.p0); gl.uniform4fv(p.u.uP1,o.p1); gl.uniform4fv(p.u.uP2,o.p2||[0,0,0,0]); gl.uniform1f(p.u.uRev,o.rev); gl.uniform1f(p.u.uTime,gTime);
-  gl.uniform2f(p.u.uRes,W,H); gl.uniform1f(p.u.uDpr,DPR); gl.uniform4fv(p.u.uCut,o.cut);
-}
-function drawObj(o){
-  if(o.alpha<=0.003) return;
-  gl.useProgram(pS); setCommon(pS,o);
-  gl.uniform1f(pS.u.uRevFrom,o.revFrom||0); gl.uniform1f(pS.u.uFill,o.fill); gl.uniform1f(pS.u.uAlpha,o.alpha);
-  gl.uniform1f(pS.u.uWidth,o.width); gl.uniform1f(pS.u.uFocus,o.focus||CAMZ); gl.uniform1f(pS.u.uDof,o.mode===1?1.2:2.2);
-  gl.uniform3fv(pS.u.uHi,C_HI); gl.uniform3fv(pS.u.uMid,C_MID); gl.uniform3fv(pS.u.uDeep,C_DEEP);
-  gl.bindVertexArray(o.set.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,(SEG+1)*2,o.set.n);
-  if(o.beads>0.01&&o.set.vaoB){
-    gl.useProgram(pB); setCommon(pB,o);
-    gl.uniform1f(pB.u.uAlpha,o.beads*o.alpha); gl.uniform3fv(pB.u.uHi,C_HI);
-    gl.bindVertexArray(o.set.vaoB); gl.drawArraysInstanced(gl.POINTS,0,1,o.set.nb);
-  }
-}
-function blur(src,dst,dx,dy){gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,dst.w,dst.h);gl.useProgram(pBl);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform1i(pBl.u.uT,0);gl.uniform2f(pBl.u.uD,dx/src.w,dy/src.h);gl.bindVertexArray(vaoQ);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
-function render(st,time,story){
-  gTime=time;
-  VP=M.mul(M.persp(FOV,W/H,0.05,60),M.tr(0,0,-CAMZ));
-  gl.bindFramebuffer(gl.FRAMEBUFFER,fS.f); gl.viewport(0,0,W,H);
-  gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
-  st.objs.forEach(drawObj);
-  if(st.bokeh>0.01){gl.useProgram(pK);gl.uniform2f(pK.u.uRes,W,H);gl.uniform1f(pK.u.uTime,time);gl.uniform1f(pK.u.uAlpha,st.bokeh);gl.uniform1f(pK.u.uDpr,DPR);gl.uniform1f(pK.u.uShift,story);gl.uniform3fv(pK.u.uMid,C_MID);gl.bindVertexArray(vaoK);gl.drawArraysInstanced(gl.POINTS,0,1,vaoK.n);}
-  gl.disable(gl.BLEND);
-  blur(fS,fA,1,0); blur(fA,fB,0,1); blur(fB,fA,2,0); blur(fA,fB,0,2);
-  blur(fB,fC,1,0); blur(fC,fD,0,1); blur(fD,fC,2,0); blur(fC,fD,0,2);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,W,H); gl.useProgram(pC);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fS.t);gl.uniform1i(pC.u.uS,0);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,fB.t);gl.uniform1i(pC.u.uB1,1);
-  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,fD.t);gl.uniform1i(pC.u.uB2,2);
-  gl.uniform3fv(pC.u.uBg,C_BG); gl.uniform3fv(pC.u.uHi,C_HI); gl.uniform4f(pC.u.uGlow,...st.glow); gl.uniform4f(pC.u.uGlow2,...st.glow2); gl.uniform2f(pC.u.uRes,W,H);
-  gl.bindVertexArray(vaoQ); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-}
-
-/* ---------- DOM, keyed to reel time ---------- */
-const hero=$('#hero'), secB=$('#secB'), secC=$('#secC'), revWrap=$('#revWrap'), rev=$('#rev');
-const heroUp=track([[3.2,0],[3.9,1]]), bUp=track([[7.0,0],[7.9,1]]), cUp=track([[15.75,0],[16.4,1]]);
-const dIn=track([[19.3,0],[20.2,1]]), dRise=track([[19.3,0],[20.2,0.45],[21.4,0.85],[22.6,1]]);
-let bOn=false,cOn=false,rOn=false;
-function domState(tau,now){
-  const vh=innerHeight;
-  hero.style.transform=`translate3d(0,${-heroUp(tau)*vh*0.75}px,0)`;
-  hero.style.opacity=1-seg(tau,3.6,3.95);
-  if(tau>=4.8&&!bOn){bOn=true;bE.play(now);bH.play(now);bH._t0=now+250;}
-  if(tau<4.7&&bOn){bOn=false;bE.reset();bH.reset();}
-  secB.style.transform=`translate3d(0,${-bUp(tau)*vh*0.75}px,0)`;
-  secB.style.opacity=bOn?1-seg(tau,7.6,7.95):0;
-  bP.style.opacity=bOn?clamp((now-bH._t0)/350):0;
-  if(tau>=14.0&&!cOn){cOn=true;cE.play(now);cH.play(now);}
-  if(tau<13.9&&cOn){cOn=false;cE.reset();cH.reset();}
-  const cAlpha=cOn?1-seg(tau,16.2,16.45):0;
-  secC.style.transform=`translate3d(0,${-cUp(tau)*vh*0.6}px,0)`;
-  secC.style.opacity=cAlpha;
-  secC.style.pointerEvents=cAlpha>0.35?'auto':'none';
-  const dockEl=document.getElementById('demoDock');
-  if(dockEl){
-    const pop=cOn?clamp((tau-14.0)/0.55):0;
-    const ePop=eo(pop);
-    dockEl.style.transform=`translate3d(0,${lerp(36,0,ePop)}px,0) scale(${lerp(0.92,1,ePop)})`;
-    dockEl.style.opacity=ePop;
-  }
-  revWrap.style.opacity=dIn(tau);
-  revWrap.style.pointerEvents=dIn(tau)>0.6?'auto':'none';
-  if(tau>=19.0&&!rOn){rOn=true;rE.play(now);rH.play(now);}
-  if(tau<18.9&&rOn){rOn=false;rE.reset();rH.reset();}
-  const dUp=dRise(tau);
-  const endY=portrait()?Math.max(76-revWrap.offsetTop,Math.min(0,innerHeight-16-revWrap.offsetTop-rev.offsetHeight)):0;
-  rev.style.transform=`translate3d(0,${lerp(innerHeight*0.62,endY,dUp)}px,0) rotateX(${lerp(48,0,dUp)}deg)`;
-}
-bH._t0=1e12;
-
-/* ---------- reviews marquee: clone each card set so translateX(-50%) loops seamlessly ---------- */
-document.querySelectorAll('#rev .rvSet').forEach(set=>{
-  const dup=set.cloneNode(true);
-  dup.setAttribute('aria-hidden','true');
-  dup.classList.add('rvDup');
-  set.after(dup);
-});
-
-/* ---------- intro (time based, reel f6–f45) ---------- */
-let t0=null;
-const navEls=[...document.querySelectorAll('#nav > *')];
-
-/* nav hash links → story scroll positions (stage is fixed, so scroll y = s*K) */
-const NAV_S={about:2.7,canvas:11.0,reviews:END};
-document.querySelectorAll('.links a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
-  const id=a.getAttribute('href').slice(1), s=NAV_S[id];
-  if(s===undefined) return;
-  e.preventDefault();
-  history.replaceState(null,'','#'+id);
-  scrollTo({top:s*K,behavior:RM?'auto':'smooth'});
-}));
-if(location.hash.slice(1) in NAV_S) scrollTo(0,NAV_S[location.hash.slice(1)]*K);
-
-function intro(now){
-  const t=(now-t0)/1000;
-  navEls.forEach(e=>e.style.opacity=clamp((t-0.067)/0.067));
-  brandEl.style.opacity=clamp((t-0.04)/0.26);
-  if(t>=0.13&&!heroE._p){heroE._p=1;heroE.play(now);heroH.play(now);}
-  const pg=eo(clamp((t-0.83)/0.30));
-  pri.style.opacity=pg>0?1:0; pri.style.clipPath=`inset(0 ${(1-pg)*100}% 0 0 round 999px)`;
-  heroP.style.opacity=clamp((t-0.97)/0.33);
-  return t;
-}
-function finishIntro(){navEls.forEach(e=>e.style.opacity=1);brandEl.style.opacity=1;heroE.done();heroH.done();pri.style.opacity=1;pri.style.clipPath='none';heroP.style.opacity=1;rH.done();rE.done();}
-
-/* ---------- loop: smoothed scroll (Lenis-like), everything scrubbed ---------- */
-let sSm=0, last=null;
-function frame(now){
-  if(t0===null) t0=now;
-  const dt=last===null?16.7:Math.min(64,now-last); last=now;
-  const target=scrollY/K;
-  sSm = RM ? target : target+(sSm-target)*Math.exp(-dt/150);
-  if(Math.abs(target-sSm)<0.0004) sSm=target;
-  const it=RM?9:intro(now);
-  const tau=storyToTau(sSm);
-  [heroH,heroE,bH,bE,cH,cE,rH,rE].forEach(x=>x.tick(now));
-  domState(tau,now);
-  if(gl&&pS) render(scene(tau,it),now/1000,sSm);
-  requestAnimationFrame(frame);
-}
-try{ if(gl) initGL(); }catch(e){ console.error(e); }
-resize();
-addEventListener('resize',()=>{sizeTrack();resize();});
-if(RM) finishIntro();
-document.fonts.ready.then(()=>requestAnimationFrame(frame));
-setTimeout(()=>{ if(t0===null) requestAnimationFrame(frame); },1500);
-window.__tau=s=>storyToTau(s); window.__K=()=>K; window.__MAP=[MAP_S,MAP_T];
-
-/* ---------- Slide 3 Demo Blueprints Carousel & Pop-Up Docs Modal ---------- */
-const HERO_DEMOS = [
-  {
-    id:'demo-ecommerce', icon:'🛒', tag:'Commerce', title:'E-commerce Marketplace',
-    desc:'Catalog, Redis cart cache, atomic inventory reservation, idempotent checkout & outbox CDC.',
-    nodes:11, links:12,
-    flow:[
-      ['API GW',18,46,'#e7bd64'],['Catalog',122,18,'#2dd4bf'],['Cart Cache',122,74,'#2dd4bf'],
-      ['Checkout',228,46,'#e7bd64'],['Order DB',328,22,'#fbbf24'],['Kafka Bus',328,74,'#a3e635']
-    ],
-    edges:[[0,1],[0,2],[0,3],[1,2],[3,4],[4,5]],
-    steps:[
-      'Buyer browses via API Gateway → Catalog & Redis Cart cache.',
-      'Checkout validates identity, reserves SKU atomically & authorizes PSP payment.',
-      'Order + Outbox commit in PostgreSQL; CDC streams events to Kafka.',
-      'Fulfillment & Notification workers handle shipping and alerts async.'
-    ],
-    rel:[
-      'Conditional stock holds prevent overselling during flash sales.',
-      'Idempotency keys prevent double-charging on mobile retries.',
-      'Circuit breaker isolates external payment gateway slowdowns.'
-    ]
-  },
-  {
-    id:'demo-food-delivery', icon:'🍔', tag:'Hyperlocal', title:'Food Delivery Platform',
-    desc:'Geo-aware restaurant discovery, live courier GPS cache, order state machine & dispatch.',
-    nodes:11, links:12,
-    flow:[
-      ['API GW',18,46,'#e7bd64'],['Discovery',122,18,'#38bdf8'],['Geo Redis',122,74,'#2dd4bf'],
-      ['Order Svc',228,46,'#e7bd64'],['Dispatch',328,22,'#a78bfa'],['Live Push',328,74,'#4ade80']
-    ],
-    edges:[[0,1],[0,2],[1,2],[0,3],[3,4],[2,4],[4,5]],
-    steps:[
-      'Customer searches nearby restaurants filtered by delivery polygons.',
-      'Order State Machine coordinates payment auth & merchant POS sync.',
-      'Dispatch Coordinator matches fresh courier locations from Redis.',
-      'Outbox CDC streams live ETA updates & SLA metrics.'
-    ],
-    rel:[
-      'Location pings stay in Redis instead of hammering the SQL DB.',
-      'CAS assignment stops two couriers from claiming one order.',
-      'Retry/DLQ queues protect merchant webhook delivery.'
-    ]
-  },
-  {
-    id:'demo-ride-booking', icon:'🚗', tag:'Real-Time Geo', title:'Ride Booking Platform',
-    desc:'Sub-second driver matching, surge pricing cache, trip state transitions & live tracking.',
-    nodes:11, links:11,
-    flow:[
-      ['Edge WAF',18,46,'#f87171'],['Trip API',122,46,'#e7bd64'],['Geo Index',228,18,'#2dd4bf'],
-      ['Lock Svc',228,74,'#a78bfa'],['Driver App',328,22,'#4ade80'],['Settlement',328,74,'#fbbf24']
-    ],
-    edges:[[0,1],[1,2],[1,3],[2,4],[3,4],[3,5]],
-    steps:[
-      'Rider requests pickup; Gateway routes to Fare & ETA service.',
-      'Geo index queries nearest available drivers in real time.',
-      'Dispatch lock assigns driver atomically and opens live updates.',
-      'Completed trip emits settlement & receipt events via Kafka.'
-    ],
-    rel:[
-      'High-frequency driver GPS stays decoupled from trip ledger.',
-      'Distributed lock eliminates double-assignment races.',
-      'WAF + Rate limiter absorb bursty peak-hour demand.'
-    ]
-  },
-  {
-    id:'demo-booking', icon:'🎟️', tag:'High Contention', title:'Booking & Reservation',
-    desc:'Hold-confirm seat inventory, TTL expiry locks, idempotent booking & async confirmations.',
-    nodes:11, links:11,
-    flow:[
-      ['API GW',18,46,'#e7bd64'],['Search',122,18,'#38bdf8'],['Seat Hold',122,74,'#a78bfa'],
-      ['Pay Rail',228,74,'#f87171'],['ACID DB',228,22,'#fbbf24'],['Ticket Mail',328,46,'#4ade80']
-    ],
-    edges:[[0,1],[0,2],[2,3],[2,4],[3,4],[4,5]],
-    steps:[
-      'User searches slots/seats from cached read-optimized index.',
-      'Seat Hold locks inventory briefly with automatic TTL expiry.',
-      'Confirmed payment commits reservation atomically in SQL.',
-      'Scheduler releases abandoned holds; workers send tickets.'
-    ],
-    rel:[
-      'Two-phase hold → confirm prevents double-booked seats.',
-      'Cache protects read spikes when ticket sales open.',
-      'Async ticket PDF/email delivery keeps checkout snappy.'
-    ]
-  },
-  {
-    id:'demo-streaming', icon:'🎬', tag:'Media & CDN', title:'Video Streaming Platform',
-    desc:'Playback auth, DRM/CDN edge steering, adaptive bitrate segments & async encoding.',
-    nodes:11, links:11,
-    flow:[
-      ['Member',18,46,'#e7bd64'],['Play Auth',122,46,'#a78bfa'],['CDN Edge',228,18,'#38bdf8'],
-      ['Encoder',228,74,'#4ade80'],['S3 Store',328,46,'#fbbf24'],['QoE Bus',328,10,'#a3e635']
-    ],
-    edges:[[0,1],[1,2],[1,3],[3,4],[2,5],[4,2]],
-    steps:[
-      'Member hits Play; Playback API verifies entitlement & region.',
-      'Steering selects a healthy nearby CDN edge & returns signed URL.',
-      'Adaptive segments stream straight from edge cache (low rebuffer).',
-      'QoE telemetry flows async to analytics & health dashboards.'
-    ],
-    rel:[
-      'Recommendations & analytics are isolated from playback start.',
-      'Short-lived signed URLs protect content access.',
-      'Async multi-codec encoding retries failures cleanly.'
-    ]
-  },
-  {
-    id:'agentic-rag', icon:'🤖', tag:'Evaluated RAG + Agent', title:'Agentic RAG & Tool Calling',
-    desc:'Chunking (1000/150), bge-small embeddings, Chroma (fetch_k=10), MiniLM rerank & safety gates.',
-    nodes:12, links:12,
-    flow:[
-      ['Docs/VTT',14,18,'#fbbf24'],['Chunk 1K',112,18,'#a78bfa'],['Chroma DB',212,18,'#38bdf8'],
-      ['Agent',14,74,'#e7bd64'],['Retriever',112,74,'#38bdf8'],['Reranker',212,74,'#c084fc'],
-      ['LLM + Gate',318,46,'#4ade80']
-    ],
-    edges:[[0,1],[1,2],[2,4],[3,4],[4,5],[5,6]],
-    steps:[
-      'Offline: Docs/VTT → Chunker (1000/150) → bge-small 384-d → Chroma.',
-      'Online: API Gateway → Semantic Cache → Agent Router (max_steps=4).',
-      'Agent calls Retriever Tool (fetch_k=10) & external SQL/API Tool.',
-      'Cross-Encoder Reranker keeps top_k=5 → Grounded LLM → Safety Gate.'
-    ],
-    rel:[
-      'Hard safety gates (tol=0.02) block Scope, PII/Leakage & Toxicity.',
-      'Quality guardrails (tol=0.05) monitor Faithfulness & Relevancy.',
-      'Evaluate every RAG/Agent node manually via Run Bot Check.'
-    ]
-  }
-];
-
-function renderMiniDiagram(d){
-  const W=84, H=30;
-  const lines=(d.edges||[]).map(([a,b])=>{
-    const na=d.flow[a], nb=d.flow[b];
-    if(!na||!nb) return '';
-    const x1=na[1]+W, y1=na[2]+H/2, x2=nb[1], y2=nb[2]+H/2;
-    const mx=(x1+x2)/2;
-    return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="rgba(231,189,100,.62)" stroke-width="1.6" class="demoFlowDash"/>`;
-  }).join('');
-  const boxes=(d.flow||[]).map(([lbl,x,y,col])=>`
-    <g>
-      <rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" fill="rgba(18,12,6,.94)" stroke="${col}" stroke-width="1.4"/>
-      <circle cx="${x+11}" cy="${y+H/2}" r="3.2" fill="${col}"/>
-      <text x="${x+19}" y="${y+18.5}" font-size="9.5" font-weight="600" font-family="Geist,system-ui,sans-serif" fill="#f7e6c4">${lbl}</text>
-    </g>
-  `).join('');
-  return `<div class="demoPreview" aria-hidden="true"><svg viewBox="0 0 416 118" preserveAspectRatio="xMidYMid meet">${lines}${boxes}</svg></div>`;
-}
-
-(function initDemoCarousel(){
-  const track=document.getElementById('demoTrack');
-  const dotsWrap=document.getElementById('demoDots');
-  if(!track||!dotsWrap) return;
-
-  track.innerHTML=HERO_DEMOS.map((d,i)=>`
-    <article class="demoCard">
-      <div class="demoCardTop">
-        <div class="demoCardHeadLeft">
-          <span class="demoIcon" aria-hidden="true">${d.icon}</span>
-          <h3>${d.title}</h3>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="studio.html">Open Studio →</a>
         </div>
-        <span class="demoTag">${d.tag}</span>
+
+        <!-- Clean Live Architecture Dropout Canvas -->
+        <div class="studio-frame reveal in" aria-label="HyperDesign interactive architecture preview">
+          <div class="studio-canvas-wrap">
+            <svg class="studio-svg" id="dropoutGraph" viewBox="0 0 960 300" role="img" aria-label="Sample production system architecture diagram animating active paths like a neural network dropout layer">
+              <defs>
+                <marker id="arrowDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M1 1.5L8.5 5 1 8.5" fill="none" stroke="#66655e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+              </defs>
+
+              <!-- Connections -->
+              <path data-edge="cdn-gw" d="M150 150 C190 150 190 150 225 150" fill="none" stroke="#66655e" stroke-width="1.8" marker-end="url(#arrowDark)" class="flow-dash net-edge"/>
+              <path data-edge="gw-auth" d="M365 150 C405 150 405 78 445 78" fill="none" stroke="#66655e" stroke-width="1.6" marker-end="url(#arrowDark)" class="flow-dash net-edge"/>
+              <path data-edge="gw-core" d="M365 150 C405 150 405 150 445 150" fill="none" stroke="#141413" stroke-width="2" marker-end="url(#arrowDark)" class="flow-dash net-edge"/>
+              <path data-edge="gw-kafka" d="M365 150 C405 150 405 226 445 226" fill="none" stroke="#66655e" stroke-width="1.6" marker-end="url(#arrowDark)" class="flow-dash net-edge"/>
+              <path data-edge="auth-redis" d="M595 78 C635 78 635 78 675 78" fill="none" stroke="#a3b500" stroke-width="1.4" marker-end="url(#arrowDark)" class="flow-dash net-edge"/>
+              <path data-edge="core-redis" d="M595 150 C635 150 635 78 675 78" fill="none" stroke="#859700" stroke-width="2" marker-end="url(#arrowDark)" class="flow-dash net-edge"/>
+              <path data-edge="core-pg" d="M595 150 C635 150 635 150 675 150" fill="none" stroke="#141413" stroke-width="2" marker-end="url(#arrowDark)" class="flow-dash net-edge"/>
+              <path data-edge="core-obs" d="M595 150 C635 150 635 226 675 226" fill="none" stroke="#66655e" stroke-width="1.6" marker-end="url(#arrowDark)" class="flow-dash net-edge"/>
+              <path data-edge="kafka-obs" d="M595 226 C635 226 635 226 675 226" fill="none" stroke="#66655e" stroke-width="1.4" marker-end="url(#arrowDark)" class="flow-dash net-edge"/>
+              <path data-edge="redis-slo" d="M825 78 C848 78 848 150 865 150" fill="none" stroke="#859700" stroke-width="1.5" class="net-edge"/>
+              <path data-edge="pg-slo" d="M825 150 C848 150 848 150 865 150" fill="none" stroke="#66655e" stroke-width="1.6" class="net-edge"/>
+              <path data-edge="obs-slo" d="M825 226 C848 226 848 150 865 150" fill="none" stroke="#66655e" stroke-width="1.4" class="net-edge"/>
+
+              <!-- Node: Edge CDN -->
+              <g transform="translate(22,116)" class="net-node" data-node="cdn">
+                <rect width="128" height="68" rx="12" fill="#ffffff" stroke="#d3d1c9" stroke-width="1.4"/>
+                <rect x="12" y="14" width="8" height="8" rx="4" fill="#15803d"/>
+                <text x="27" y="22" font-size="11" font-weight="600" fill="#66655e" font-family="Geist,system-ui,sans-serif">EDGE / WAF</text>
+                <text x="12" y="42" font-size="13.5" font-weight="600" fill="#141413" font-family="Geist,system-ui,sans-serif">Global CDN</text>
+                <text x="12" y="57" font-size="10.5" fill="#66655e" font-family="ui-monospace,monospace">p95: 11ms · 99.9%</text>
+              </g>
+
+              <!-- Node: API Gateway -->
+              <g transform="translate(225,112)" class="net-node" data-node="gw">
+                <rect width="140" height="76" rx="12" fill="#141413" stroke="#141413" stroke-width="1.4"/>
+                <rect x="12" y="15" width="8" height="8" rx="4" fill="#e1ff00"/>
+                <text x="27" y="23" font-size="11" font-weight="600" fill="#c9d84b" font-family="Geist,system-ui,sans-serif">TRAFFIC / API</text>
+                <text x="12" y="45" font-size="14" font-weight="600" fill="#ffffff" font-family="Geist,system-ui,sans-serif">API Gateway</text>
+                <text x="12" y="61" font-size="10.5" fill="#b7b5ac" font-family="ui-monospace,monospace">3 replicas · 2.5K rps</text>
+              </g>
+
+              <!-- Node: Auth & Risk -->
+              <g transform="translate(445,44)" class="net-node" data-node="auth">
+                <rect width="150" height="68" rx="12" fill="#ffffff" stroke="#d3d1c9" stroke-width="1.4"/>
+                <rect x="12" y="14" width="8" height="8" rx="4" fill="#475000"/>
+                <text x="27" y="22" font-size="11" font-weight="600" fill="#66655e" font-family="Geist,system-ui,sans-serif">SECURITY</text>
+                <text x="12" y="42" font-size="13.5" font-weight="600" fill="#141413" font-family="Geist,system-ui,sans-serif">Identity &amp; RBAC</text>
+                <text x="12" y="57" font-size="10.5" fill="#66655e" font-family="ui-monospace,monospace">JWT · 12ms avg</text>
+              </g>
+
+              <!-- Node: Core Service -->
+              <g transform="translate(445,116)" class="net-node" data-node="core">
+                <rect width="150" height="68" rx="12" fill="#f4f8d8" stroke="#ccd94e" stroke-width="1.6"/>
+                <rect x="12" y="14" width="8" height="8" rx="4" fill="#475000"/>
+                <text x="27" y="22" font-size="11" font-weight="600" fill="#475000" font-family="Geist,system-ui,sans-serif">COMPUTE</text>
+                <text x="12" y="42" font-size="13.5" font-weight="600" fill="#141413" font-family="Geist,system-ui,sans-serif">Order &amp; API Svc</text>
+                <text x="12" y="57" font-size="10.5" fill="#475000" font-family="ui-monospace,monospace">autoscale · 18ms</text>
+              </g>
+
+              <!-- Node: Async Workers -->
+              <g transform="translate(445,192)" class="net-node" data-node="kafka">
+                <rect width="150" height="68" rx="12" fill="#ffffff" stroke="#d3d1c9" stroke-width="1.4"/>
+                <rect x="12" y="14" width="8" height="8" rx="4" fill="#66655e"/>
+                <text x="27" y="22" font-size="11" font-weight="600" fill="#66655e" font-family="Geist,system-ui,sans-serif">MESSAGING</text>
+                <text x="12" y="42" font-size="13.5" font-weight="600" fill="#141413" font-family="Geist,system-ui,sans-serif">Kafka Event Bus</text>
+                <text x="12" y="57" font-size="10.5" fill="#66655e" font-family="ui-monospace,monospace">outbox CDC · 6ms</text>
+              </g>
+
+              <!-- Node: Redis Cache -->
+              <g transform="translate(675,44)" class="net-node" data-node="redis">
+                <rect width="150" height="68" rx="12" fill="#ffffff" stroke="#ccd94e" stroke-width="1.6"/>
+                <rect x="12" y="14" width="8" height="8" rx="4" fill="#859700"/>
+                <text x="27" y="22" font-size="11" font-weight="600" fill="#475000" font-family="Geist,system-ui,sans-serif">CACHING</text>
+                <text x="12" y="42" font-size="13.5" font-weight="600" fill="#141413" font-family="Geist,system-ui,sans-serif">Redis Cluster</text>
+                <text x="12" y="57" font-size="10.5" fill="#66655e" font-family="ui-monospace,monospace">hit rate: 88% · 3ms</text>
+              </g>
+
+              <!-- Node: Primary DB -->
+              <g transform="translate(675,116)" class="net-node" data-node="pg">
+                <rect width="150" height="68" rx="12" fill="#ffffff" stroke="#d3d1c9" stroke-width="1.4"/>
+                <rect x="12" y="14" width="8" height="8" rx="4" fill="#141413"/>
+                <text x="27" y="22" font-size="11" font-weight="600" fill="#66655e" font-family="Geist,system-ui,sans-serif">DATABASE</text>
+                <text x="12" y="42" font-size="13.5" font-weight="600" fill="#141413" font-family="Geist,system-ui,sans-serif">PostgreSQL HA</text>
+                <text x="12" y="57" font-size="10.5" fill="#66655e" font-family="ui-monospace,monospace">primary + 2 replicas</text>
+              </g>
+
+              <!-- Node: Observability -->
+              <g transform="translate(675,192)" class="net-node" data-node="obs">
+                <rect width="150" height="68" rx="12" fill="#ffffff" stroke="#d3d1c9" stroke-width="1.4"/>
+                <rect x="12" y="14" width="8" height="8" rx="4" fill="#15803d"/>
+                <text x="27" y="22" font-size="11" font-weight="600" fill="#66655e" font-family="Geist,system-ui,sans-serif">OBSERVABILITY</text>
+                <text x="12" y="42" font-size="13.5" font-weight="600" fill="#141413" font-family="Geist,system-ui,sans-serif">Metrics &amp; Trace</text>
+                <text x="12" y="57" font-size="10.5" fill="#66655e" font-family="ui-monospace,monospace">0 port errors</text>
+              </g>
+
+              <!-- Live Status Pill -->
+              <g transform="translate(865,132)" class="net-node" data-node="slo">
+                <rect width="74" height="36" rx="18" fill="#141413"/>
+                <text x="37" y="22" text-anchor="middle" font-size="11" font-weight="600" fill="#e1ff00" font-family="ui-monospace,monospace">SLO OK</text>
+              </g>
+            </svg>
+          </div>
+        </div>
       </div>
-      ${renderMiniDiagram(d)}
-      <p>${d.desc}</p>
-      <div class="demoStats"><span>${d.nodes} nodes</span><span>·</span><span>${d.links} links</span><span>·</span><span>No Login · Manual Eval</span></div>
-      <div class="demoActions">
-        <button type="button" class="demoBtn ghost" data-doc="${i}">Docs</button>
-        <a class="demoBtn solid" href="studio.html?demo=${encodeURIComponent(d.id)}">Open Live Demo →</a>
+    </section>
+
+    <!-- 3-Column Value Pillars -->
+    <section class="section section-tight" aria-labelledby="pillarsHeading">
+      <div class="container">
+        <div class="section-head center reveal">
+          <h2 class="h2" id="pillarsHeading">Stop reviewing scaling bets in static docs.</h2>
+          <p class="lead">Diagram the system, replay real traffic spikes against the same graph, and catch bottlenecks before the build starts.</p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card reveal">
+            <span class="pillar-num">01</span>
+            <h3 class="h3">Wire typed components</h3>
+            <p class="body-sm">Place gateways, queues, caches, replicas, vector DBs, and LLM agents from the 284-node catalog. Port checks flag mismatched edges as you connect them.</p>
+          </article>
+          <article class="pillar-card reveal">
+            <span class="pillar-num">02</span>
+            <h3 class="h3">Break the graph before prod</h3>
+            <p class="body-sm">Run normal traffic, 1K-user loads, flash spikes, cache failures, DB crashes, or DDoS floods to see latency, throughput, and which node saturates first.</p>
+          </article>
+          <article class="pillar-card reveal">
+            <span class="pillar-num">03</span>
+            <h3 class="h3">Export straight to your repo</h3>
+            <p class="body-sm">Output Mermaid flowcharts for PRs, SVG files for design reviews, or JSON landscapes you can commit and feed to the local MCP server.</p>
+          </article>
+        </div>
       </div>
-    </article>
-  `).join('');
+    </section>
 
-  dotsWrap.innerHTML=HERO_DEMOS.map((d,i)=>`<button type="button" class="demoDot${i===0?' on':''}" aria-label="Go to ${d.title}" data-go="${i}"></button>`).join('');
-  const dots=[...dotsWrap.querySelectorAll('.demoDot')];
-  const setDot=(idx)=>dots.forEach((b,i)=>b.classList.toggle('on',i===idx));
+    <!-- Metrics & Testimonials -->
+    <section class="section section-alt" aria-labelledby="proofHeading">
+      <div class="container">
+        <div class="metrics-box reveal">
+          <div class="metrics-head">
+            <div>
+              <h2 class="h3" id="proofHeading">What ships in the studio today</h2>
+              <p class="caption" style="margin-top:4px">Validation and simulation run in memory on the studio’s own TypeScript engine.</p>
+            </div>
+          </div>
 
-  const cardStep=()=>{const c=track.querySelector('.demoCard'); return c?c.offsetWidth+22:482;};
-  document.getElementById('demoPrev')?.addEventListener('click',()=>track.scrollBy({left:-cardStep(),behavior:'smooth'}));
-  document.getElementById('demoNext')?.addEventListener('click',()=>track.scrollBy({left:cardStep(),behavior:'smooth'}));
-  dots.forEach(b=>b.addEventListener('click',()=>track.scrollTo({left:Number(b.dataset.go)*cardStep(),behavior:'smooth'})));
-  track.addEventListener('scroll',()=>{const idx=Math.max(0,Math.min(HERO_DEMOS.length-1,Math.round(track.scrollLeft/cardStep()))); setDot(idx);},{passive:true});
+          <div class="metrics-grid">
+            <div class="metric">
+              <strong>284</strong>
+              <span>Typed system nodes in catalog</span>
+            </div>
+            <div class="metric">
+              <strong>6</strong>
+              <span>Reference blueprints ready to open</span>
+            </div>
+            <div class="metric">
+              <strong>6</strong>
+              <span>Stress and outage scenarios</span>
+            </div>
+            <div class="metric">
+              <strong>10K RPS</strong>
+              <span>Peak simulated request rate</span>
+            </div>
+          </div>
+        </div>
 
-  // Pop-up documentation modal
-  const bg=document.getElementById('demoModalBg');
-  const closeModal=()=>bg?.classList.remove('open');
-  document.getElementById('demoModalClose')?.addEventListener('click',closeModal);
-  document.getElementById('demoModalCloseBtn')?.addEventListener('click',closeModal);
-  bg?.addEventListener('click',e=>{if(e.target===bg) closeModal();});
-  addEventListener('keydown',e=>{if(e.key==='Escape') closeModal();});
+        <div class="reviews-grid">
+          <article class="review-card reveal">
+            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“We used to argue about scaling in docs for days. Now we push 10K RPS through the canvas, watch the bottleneck light up, and ship the fix the same afternoon.”</blockquote>
+            <div class="review-author"><span class="review-av" aria-hidden="true">AM</span><div><strong>Aarav Mehta</strong><span class="review-role">Staff Engineer · Finlytics</span></div></div>
+          </article>
 
-  track.querySelectorAll('[data-doc]').forEach(btn=>btn.addEventListener('click',()=>{
-    const d=HERO_DEMOS[Number(btn.dataset.doc)];
-    if(!d||!bg) return;
-    document.getElementById('demoModalBadge').textContent=d.tag;
-    document.getElementById('demoModalTitle').textContent=d.title;
-    document.getElementById('demoModalSummary').textContent=d.desc;
-    document.getElementById('demoModalSteps').innerHTML=d.steps.map(s=>`<li>${s}</li>`).join('');
-    document.getElementById('demoModalRel').innerHTML=d.rel.map(s=>`<li>${s}</li>`).join('');
-    document.getElementById('demoModalStats').textContent=`${d.nodes} nodes · ${d.links} links · Manual bot & full-workflow evaluation`;
-    document.getElementById('demoModalLaunch').setAttribute('href',`studio.html?demo=${encodeURIComponent(d.id)}`);
-    bg.classList.add('open');
-  }));
-})();
-})();
-</script>
+          <article class="review-card reveal">
+            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“C4 modeling and load simulation on one canvas is exactly what our design reviews were missing. Onboarding a new architect now takes a day, not a sprint.”</blockquote>
+            <div class="review-author"><span class="review-av" aria-hidden="true">SA</span><div><strong>Sofia Almeida</strong><span class="review-role">Principal Architect · Nimbus Cloud</span></div></div>
+          </article>
+
+          <article class="review-card reveal">
+            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“I caught a cache-miss storm at 6K RPS before it ever touched production. That single finding paid for HyperDesign ten times over.”</blockquote>
+            <div class="review-author"><span class="review-av" aria-hidden="true">RI</span><div><strong>Rohan Iyer</strong><span class="review-role">Head of Platform · QuickPay</span></div></div>
+          </article>
+
+          <article class="review-card reveal">
+            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“Flow playback makes our Kafka pipelines clear to the whole team — not just the two people who drew them. Design reviews finally feel like a shared language.”</blockquote>
+            <div class="review-author"><span class="review-av" aria-hidden="true">MC</span><div><strong>Maya Chen</strong><span class="review-role">Engineering Manager · Ledgerly</span></div></div>
+          </article>
+
+          <article class="review-card reveal">
+            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“Latency budgets stopped being a spreadsheet exercise. I replay the spike on the canvas, fix the hot path, and re-run the load in minutes.”</blockquote>
+            <div class="review-author"><span class="review-av" aria-hidden="true">PN</span><div><strong>Priya Nair</strong><span class="review-role">SRE Lead · CloudKite</span></div></div>
+          </article>
+
+          <article class="review-card reveal">
+            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“From whiteboard chaos to a simulated, measured design in one sitting. SLO planning stopped being guesswork and started being engineering.”</blockquote>
+            <div class="review-author"><span class="review-av" aria-hidden="true">DO</span><div><strong>Daniel Okafor</strong><span class="review-role">CTO · StackHarbor</span></div></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Live Architecture Blueprints -->
+    <section class="section" id="blueprints" aria-labelledby="blueprintsHeading">
+      <div class="container">
+        <div class="section-head center reveal">
+          <h2 class="h2" id="blueprintsHeading">Open 6 reference architectures in one click</h2>
+          <p class="lead">Read the reliability notes or launch any blueprint straight into the studio to run load tests.</p>
+        </div>
+
+        <div class="blueprints-grid" id="blueprintsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 6-Card Capabilities Grid -->
+    <section class="section section-alt" id="features" aria-labelledby="featuresHeading">
+      <div class="container">
+        <div class="section-head center reveal">
+          <h2 class="h2" id="featuresHeading">Six modules sharing one graph</h2>
+          <p class="lead">Click any module to see its inputs, outputs, and MCP tool mapping.</p>
+        </div>
+
+        <div class="features-grid">
+          <button class="feat-card reveal" type="button" data-feat="catalog">
+            <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+            <h3 class="h3">284-Node Component Catalog</h3>
+            <p class="body-sm">Search services, databases, queues, caches, traffic layers, and AI/ML blocks with port specs and defaults.</p>
+            <span class="feat-link">View details →</span>
+          </button>
+
+          <button class="feat-card reveal" type="button" data-feat="simulation">
+            <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+            <h3 class="h3">Traffic Stress Simulator</h3>
+            <p class="body-sm">Estimate p50/p95 latency, throughput, cost, and bottlenecks across 6 load and outage scenarios.</p>
+            <span class="feat-link">View details →</span>
+          </button>
+
+          <button class="feat-card reveal" type="button" data-feat="validation">
+            <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <h3 class="h3">Graph &amp; Port Validation</h3>
+            <p class="body-sm">Flag mismatched port types, dangling object IDs, and cyclic edges before exporting or simulating.</p>
+            <span class="feat-link">View details →</span>
+          </button>
+
+          <button class="feat-card reveal" type="button" data-feat="playback">
+            <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
+            <h3 class="h3">Flow Playback &amp; Traces</h3>
+            <p class="body-sm">Step through request paths and Kafka pipelines on the canvas so reviewers follow the same hop order.</p>
+            <span class="feat-link">View details →</span>
+          </button>
+
+          <button class="feat-card reveal" type="button" data-feat="export">
+            <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+            <h3 class="h3">Mermaid, SVG &amp; JSON Export</h3>
+            <p class="body-sm">Pull Mermaid syntax for READMEs, SVG for slides, or portable landscape JSON for Git.</p>
+            <span class="feat-link">View details →</span>
+          </button>
+
+          <button class="feat-card reveal" type="button" data-feat="mcp">
+            <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+            <h3 class="h3">Local MCP Server</h3>
+            <p class="body-sm">Let coding agents search the catalog, validate graphs, export diagrams, and run stress checks over stdio.</p>
+            <span class="feat-link">View details →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Local-First & Engineering Standards -->
+    <section class="section" id="standards" aria-labelledby="standardsHeading">
+      <div class="container">
+        <div class="standards-grid">
+          <div class="standards-panel reveal">
+            <h2 class="h2" id="standardsHeading">Keep the model in your own repo.</h2>
+            <p class="body-sm">HyperDesign validates, exports, and simulates landscape JSON in memory with no network backend required for the core studio or MCP tools.</p>
+            <div class="spec-chips">
+              <span class="spec-chip">C4 Model</span>
+              <span class="spec-chip">TypeScript Engine</span>
+              <span class="spec-chip">Python 3.10+</span>
+              <span class="spec-chip">Node.js 18+</span>
+            </div>
+            <div>
+              <a class="btn btn-primary btn-sm" href="studio.html">Open Studio →</a>
+            </div>
+          </div>
+
+          <div class="reveal">
+            <div class="badge-grid">
+              <div class="badge-card">
+                <strong>C4 Multi-Level</strong>
+                <span class="caption">Context, container, and component diagrams on one canvas.</span>
+              </div>
+              <div class="badge-card">
+                <strong>MCP Verified</strong>
+                <span class="caption">Stdio server verified at grade A (100/100) with 10/10 evals passing.</span>
+              </div>
+              <div class="badge-card">
+                <strong>In-Memory JSON</strong>
+                <span class="caption">Plain landscape JSON you can diff and review inside Git.</span>
+              </div>
+              <div class="badge-card">
+                <strong>Repeatable Runs</strong>
+                <span class="caption">Same graph and scenario produce the same latency and bottleneck report.</span>
+              </div>
+            </div>
+            <div class="ownership-card">
+              <h3 class="h3">Version-control your diagrams</h3>
+              <p class="body-sm">Export Mermaid for Markdown PRs, SVG for review decks, or full JSON snapshots right beside your application code.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plans -->
+    <section class="section section-alt" id="plans" aria-labelledby="plansHeading">
+      <div class="container">
+        <div class="section-head center reveal">
+          <h2 class="h2" id="plansHeading">Open the studio and start drawing</h2>
+          <p class="lead">Every blueprint and simulation tool loads directly in the browser. Sign-up is skipped.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="price-card featured reveal">
+            <span class="price-pill">Open</span>
+            <div>
+              <h3 class="h3" style="font-size:1.3rem">Open Studio</h3>
+              <p class="body-sm" style="margin-top:6px">Draw, validate, and load-test reference systems right away.</p>
+            </div>
+            <div class="price-amt">
+              <strong>$0</strong>
+              <span>6 blueprints ready to run</span>
+            </div>
+            <ul class="price-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>284 typed system nodes</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>6 traffic and outage stress scenarios</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Mermaid, SVG, and JSON export</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>MCP stdio server for coding agents</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Flow playback and component docs drawer</span></li>
+            </ul>
+            <a class="btn btn-primary" href="studio.html">Open Studio →</a>
+          </article>
+
+          <article class="price-card reveal">
+            <div>
+              <h3 class="h3" style="font-size:1.3rem">Local Workspace</h3>
+              <p class="body-sm" style="margin-top:6px">Save drafts in browser storage and iterate on your own templates.</p>
+            </div>
+            <div class="price-amt">
+              <strong>Instant</strong>
+              <span>no account needed</span>
+            </div>
+            <ul class="price-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Includes everything in Open Studio</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Drafts saved locally in your browser</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Blank, sample, and 10K starter templates</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>RAG and Agent guardrail check tools</span></li>
+            </ul>
+            <a class="btn btn-secondary" href="studio.html">Open workspace →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported Tech Stack Strip -->
+    <section class="section" aria-labelledby="stackHeading">
+      <div class="container">
+        <div class="section-head center reveal">
+          <h2 class="h2" id="stackHeading">Components you already run</h2>
+          <p class="lead">Wire real databases, caches, queues, and edge layers with port contracts and baseline simulation defaults.</p>
+        </div>
+
+        <div class="stack-grid reveal">
+          <div class="stack-chip"><span class="stack-badge">PG</span><div><strong>PostgreSQL</strong><span>Relational ACID DB</span></div></div>
+          <div class="stack-chip"><span class="stack-badge">RD</span><div><strong>Redis</strong><span>Caching &amp; Geo Index</span></div></div>
+          <div class="stack-chip"><span class="stack-badge">KF</span><div><strong>Kafka</strong><span>Event Streams &amp; CDC</span></div></div>
+          <div class="stack-chip"><span class="stack-badge">RM</span><div><strong>RabbitMQ</strong><span>Queues &amp; Exchanges</span></div></div>
+          <div class="stack-chip"><span class="stack-badge">CH</span><div><strong>Chroma DB</strong><span>Vector Embeddings</span></div></div>
+          <div class="stack-chip"><span class="stack-badge">K8</span><div><strong>Kubernetes</strong><span>Compute &amp; Autoscale</span></div></div>
+          <div class="stack-chip"><span class="stack-badge">GW</span><div><strong>API Gateway</strong><span>Routing &amp; Rate Limits</span></div></div>
+          <div class="stack-chip"><span class="stack-badge">CD</span><div><strong>CDN / WAF</strong><span>Edge &amp; DDoS Guard</span></div></div>
+          <div class="stack-chip"><span class="stack-badge">OT</span><div><strong>OpenTelemetry</strong><span>Tracing &amp; Metrics</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section class="section section-alt" id="faq" aria-labelledby="faqHeading">
+      <div class="container">
+        <div class="section-head center reveal">
+          <h2 class="h2" id="faqHeading">Questions before you open the canvas</h2>
+        </div>
+
+        <div class="faq-list reveal" id="faqList">
+          <div class="faq-item" data-open="true">
+            <button class="faq-trigger" type="button" aria-expanded="true" aria-controls="faq-1">
+              <span>Who is HyperDesign for?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" id="faq-1"><div class="faq-inner"><p>Backend engineers, software architects, SREs, and AI engineers who want to draw C4 systems, run load scenarios, and catch bottlenecks during design reviews.</p></div></div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-2">
+              <span>Do I need to sign up to use the studio?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" id="faq-2"><div class="faq-inner"><p>No. Open the studio or any of the 6 reference blueprints directly in your browser. Drafts stay saved in local browser storage.</p></div></div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-3">
+              <span>How do the traffic stress simulations work?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" id="faq-3"><div class="faq-inner"><p>The bundled TypeScript engine simulates the exact nodes and edges placed on your diagram across 6 scenarios: normal, users_1k, flash_spike, cache_failure, db_crash, and ddos_flood. Each run reports latency, throughput, estimated cost, and top bottlenecks.</p></div></div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-4">
+              <span>How do I connect the MCP server to an AI agent?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" id="faq-4"><div class="faq-inner"><p>Install the package in hyperdesign-mcp and add python -m mcp_hyperdesign.server as a stdio server. It exposes manage_catalog, load_template, manage_landscape, export_diagram, and run_simulation directly in memory.</p></div></div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-5">
+              <span>What formats can I export?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" id="faq-5"><div class="faq-inner"><p>Export Mermaid flowcharts for GitHub READMEs and RFCs, vector SVG images for slides, or landscape JSON for version control and MCP tooling.</p></div></div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-6">
+              <span>Does the simulation engine call an external server?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" id="faq-6"><div class="faq-inner"><p>Validation, export, and stress simulation run in memory on your landscape JSON with no network backend required.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="section section-tight">
+      <div class="container">
+        <div class="cta-card reveal">
+          <h2 class="h2">Put your next architecture under load before you build it</h2>
+          <p class="lead">Open any of the 6 reference blueprints or start from a blank canvas directly in the studio. No sign-up required.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="studio.html">Open Studio →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="HyperDesign — Back to top">
+            <img class="brand-logo-img brand-logo-footer" src="logo-hyperdesign-dark.png" width="650" height="172" alt="HyperDesign">
+          </a>
+          <p class="caption" style="max-width:30ch">System architecture modeling, traffic stress simulation, validation, and MCP tooling on one canvas.</p>
+          <span class="status-pill">All simulation engines ready</span>
+        </div>
+
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="#blueprints">Blueprints</a></li>
+            <li><a href="#features">Capabilities</a></li>
+            <li><a href="#standards">Standards</a></li>
+            <li><a href="#plans">Plans</a></li>
+            <li><a href="studio.html">Launch Studio</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Blueprints</h3>
+          <ul>
+            <li><a href="studio.html?demo=demo-ecommerce">E-commerce Marketplace</a></li>
+            <li><a href="studio.html?demo=demo-food-delivery">Food Delivery Platform</a></li>
+            <li><a href="studio.html?demo=demo-ride-booking">Ride Booking Platform</a></li>
+            <li><a href="studio.html?demo=demo-booking">Booking &amp; Reservation</a></li>
+            <li><a href="studio.html?demo=demo-streaming">Video Streaming Platform</a></li>
+            <li><a href="studio.html?demo=agentic-rag">Agentic RAG &amp; Tool Calling</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Account</h3>
+          <ul>
+            <li><a href="auth.html?mode=login">Log in</a></li>
+            <li><a href="auth.html?mode=signup">Sign up</a></li>
+            <li><a href="studio.html">Open Studio</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 HyperDesign — All rights reserved.</span>
+        <span class="mono">284 nodes · 6 scenarios · C4 + MCP</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Specification / Blueprint Docs Modal -->
+  <div class="modal-bg" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div>
+          <span class="bp-tag" id="modalTag">Blueprint</span>
+          <h3 class="h2" id="modalTitle" style="font-size:1.5rem;margin-top:8px">Details</h3>
+          <p class="body-sm" id="modalSummary" style="margin-top:6px"></p>
+        </div>
+        <button class="modal-close" type="button" id="modalClose" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-grid">
+        <div class="modal-box">
+          <h4 id="modalLeftHead">Workflow Steps</h4>
+          <ol id="modalLeftList"></ol>
+        </div>
+        <div class="modal-box">
+          <h4 id="modalRightHead">Reliability &amp; Evaluation</h4>
+          <ul id="modalRightList"></ul>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="caption mono" id="modalMeta"></span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary btn-sm" type="button" id="modalCancel">Close</button>
+          <a class="btn btn-accent btn-sm" id="modalLaunch" href="studio.html">Open in Studio →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="landing.js" defer></script>
 </body>
 </html>

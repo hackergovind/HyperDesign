@@ -17,12 +17,12 @@ interface CurrentDiagramMenuProps {
 
 export function CurrentDiagramMenu({ diagram, open, onToggle, onUpdateMeta }: CurrentDiagramMenuProps) {
   return (
-    <div className="relative min-w-0">
+    <div className="relative min-w-0 max-w-[220px] shrink">
       <button
         type="button"
         data-testid="editor-navbar-current-diagram"
         onClick={onToggle}
-        className="h-8 px-2 rounded-md text-sm font-semibold text-rock-0 hover:bg-rock-800 transition flex items-center gap-1.5 max-w-[260px]"
+        className="h-8 px-1.5 sm:px-2 rounded-md text-xs sm:text-sm font-semibold text-rock-0 hover:bg-rock-800 transition flex items-center gap-1 max-w-full min-w-0"
         title="Rename or edit workflow metadata"
       >
         <span className="truncate">{diagram.name}</span>

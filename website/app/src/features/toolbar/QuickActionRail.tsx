@@ -1,16 +1,14 @@
-import { MessageSquarePlus, Plus, Sparkles } from 'lucide-react';
+import { MessageSquarePlus, Plus } from 'lucide-react';
 
 interface QuickActionRailProps {
   commentMode: boolean;
   onToggleLibrary: () => void;
-  onOpenPrompt: () => void;
   onToggleCommentMode: () => void;
 }
 
 export function QuickActionRail({
   commentMode,
   onToggleLibrary,
-  onOpenPrompt,
   onToggleCommentMode,
 }: QuickActionRailProps) {
   return (
@@ -23,15 +21,6 @@ export function QuickActionRail({
         title="Open Nodes Panel (242 SVGs)"
       >
         <Plus className="w-5 h-5" />
-      </button>
-
-      <button
-        type="button"
-        onClick={onOpenPrompt}
-        className="h-10 w-10 rounded-lg bg-rock-925 hover:bg-rock-800 border border-rock-600 text-n8n-400 flex items-center justify-center shadow-sm transition"
-        title="Prompt AI to add node"
-      >
-        <Sparkles className="w-4 h-4" />
       </button>
 
       <button

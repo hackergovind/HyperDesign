@@ -31,6 +31,8 @@ export interface OverlaysState {
   setAiChatOpen: Dispatch<SetStateAction<boolean>>;
   demosModalOpen: boolean;
   setDemosModalOpen: Dispatch<SetStateAction<boolean>>;
+  signInModalOpen: boolean;
+  setSignInModalOpen: Dispatch<SetStateAction<boolean>>;
   openDocs: (slug: string | null) => void;
   closeModals: () => void;
 }
@@ -51,6 +53,7 @@ export function useOverlays(): OverlaysState {
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [aiChatOpen, setAiChatOpen] = useState(false);
   const [demosModalOpen, setDemosModalOpen] = useState(false);
+  const [signInModalOpen, setSignInModalOpen] = useState(false);
 
   const openDocs = (slug: string | null) => {
     setDocsInitialSlug(slug);
@@ -66,6 +69,7 @@ export function useOverlays(): OverlaysState {
     setMcpModalOpen(false);
     setAiModalOpen(false);
     setDemosModalOpen(false);
+    setSignInModalOpen(false);
   };
 
   return {
@@ -99,6 +103,8 @@ export function useOverlays(): OverlaysState {
     setAiChatOpen,
     demosModalOpen,
     setDemosModalOpen,
+    signInModalOpen,
+    setSignInModalOpen,
     openDocs,
     closeModals,
   };
